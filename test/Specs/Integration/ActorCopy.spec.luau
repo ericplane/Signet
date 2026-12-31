@@ -137,6 +137,16 @@ local function bridges(): { Instance }
 	return found
 end
 
+-- The default runtime follows the real clock on this host. The limit is in seconds
+-- because the length of task.wait() depends on the system.
+local function stepUntil(done: () -> boolean)
+	local deadline = os.clock() + 9
+	while not done() and os.clock() < deadline do
+		TestHost.Step(1)
+		task.wait()
+	end
+end
+
 -- Start the main VM in the same way as the control case.
 local function startMain(root: Instance?): (Copy, any)
 	local copy = loadCopy(false, root)
@@ -144,13 +154,9 @@ local function startMain(root: Instance?): (Copy, any)
 	local _ = copy.Bundle.Server
 	TestHost.Step(3)
 	local rt = copy.Api.Default()
-	for _ = 1, 600 do
-		if rt.State == "Started" then
-			break
-		end
-		TestHost.Step(1)
-		task.wait()
-	end
+	stepUntil(function()
+		return rt.State == "Started"
+	end)
 	TestHost.Step(2)
 	expect(rt.State).toBe("Started")
 	return copy, rt
@@ -280,13 +286,9 @@ describeLune("an Actor VM's copy of Signet", function()
 		local rt = copy.Api.Default()
 		-- During startup Preload yields to task.wait, which uses real time on this
 		-- host.
-		for _ = 1, 600 do
-			if rt.State == "Started" then
-				break
-			end
-			TestHost.Step(1)
-			task.wait()
-		end
+		stepUntil(function()
+			return rt.State == "Started"
+		end)
 		TestHost.Step(2)
 		expect(rt.EditMode).toBe(false)
 		expect(rt.State).toBe("Started")
@@ -442,13 +444,9 @@ describeLune("a second live copy of Signet", function()
 		local server = define(second).Server
 		local score = Net.Define("ActorCopySecond", { Score = Net.Value(t.U8) }).Server.Score
 		local early = server.Ping.On(print) -- still waiting for the first copy to leave
-		for _ = 1, 600 do
-			if table.find(second.Logs, "SECOND_COPY") ~= nil then
-				break
-			end
-			TestHost.Step(1)
-			task.wait()
-		end
+		stepUntil(function()
+			return table.find(second.Logs, "SECOND_COPY") ~= nil
+		end)
 		expect(table.find(second.Logs, "SECOND_COPY")).never.toBeNil()
 		local function refuses(name: string, call: () -> ())
 			local ok, err = pcall(call)
@@ -859,13 +857,9 @@ describeLune("Net.Debug asked from another copy", function()
 			local main = loadCopy(false)
 			local _ = define(main).Client
 			local rt = main.Api.Default()
-			for _ = 1, 600 do
-				if rt.Lifecycle ~= nil and rt.Lifecycle.Owner == "Owned" then
-					break
-				end
-				TestHost.Step(1)
-				task.wait()
-			end
+			stepUntil(function()
+				return rt.Lifecycle ~= nil and rt.Lifecycle.Owner == "Owned"
+			end)
 			expect({ rt.Realm, rt.Lifecycle.Owner }).toEqual({ "Client", "Owned" })
 			local ask = Signet:FindFirstChild("SignetDebug_" .. rt.Lifecycle.Token)
 			expect(ask ~= nil).toBe(studio)

@@ -7,6 +7,7 @@ local fs = require("@lune/fs")
 local net = require("@lune/net")
 local process = require("@lune/process")
 local serde = require("@lune/serde")
+local Paths = require("./Paths")
 
 local Defs = {}
 
@@ -33,7 +34,7 @@ end
 function Defs.Find(explicit: string?, log: ((string) -> ())?): Found
 	local override = if explicit and explicit ~= "" then explicit else process.env.LUAU_DEFS
 	if override and override ~= "" then
-		if not fs.isFile(override) then
+		if not Paths.IsFile(override) then
 			error(`Signet: definitions file {override} not found`, 0)
 		end
 		return { Path = override, Origin = override }

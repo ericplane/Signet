@@ -505,6 +505,32 @@ expect(
 	1,
 	"Stack Begin"
 )
+-- Nothing can exist below a file, but Lune raises for such a path on Linux and macOS.
+local below = edges .. "/bad/broken.json"
+expect(
+	"signet check --lock --types-dir (under a file): there is no lock",
+	edge({ "check", "--defines", ab, "--lock", below .. "/x.json", "--types-dir", below .. "/types" }),
+	false,
+	"x.json: run",
+	1,
+	"Stack Begin"
+)
+expect(
+	"signet lock --project (under a file)",
+	edge({ "lock", "--defines", ab }, below .. "/x.project.json"),
+	false,
+	"x.project.json not found",
+	1,
+	"Stack Begin"
+)
+expect(
+	"signet gen classes --dir --defs (under a file)",
+	signet({ "gen", "classes", "--dir", below .. "/Schema", "--defs", below .. "/x.d.luau" }),
+	false,
+	"x.d.luau not found",
+	1,
+	"Stack Begin"
+)
 fs.writeFile(edges .. "/shared/Net/Typo.luau", HEAD .. 'return Net.Define("Typo", { A = Net.ToServer(t.U8 }\n')
 expect(
 	"signet lock (a syntax error): the define's own line and no trace of the CLI's",
@@ -695,6 +721,14 @@ for file, name in { Packets = "Chat", Talk = "Talk" } do
 		fail(`{label}: {path} does not define {name}`)
 	end
 end
+expect(
+	"signet convert --scan --out (under a file): the message names it",
+	signet({ "convert", "--from", "bytenet", packets, "--scan", below .. "/src", "--out", below .. "/out" }),
+	false,
+	`Signet: cannot write {below}/out/`,
+	1,
+	"Stack Begin"
+)
 
 -- The Zap migration guide promises that every benchmark file converts. Each resulting
 -- module must load.

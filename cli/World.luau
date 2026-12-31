@@ -1,7 +1,7 @@
 --!strict
 -- Loads the game's define modules in the Lune host using its Rojo project tree.
 
-local fs = require("@lune/fs")
+local Paths = require("./Paths")
 local Prepass = require("./lib/Prepass")
 -- The host uses --!nonstrict, so access its table dynamically.
 local makeHost: any = require("../lune/test-host")
@@ -108,7 +108,7 @@ end
 
 --- Opens the mock world for a Rojo project.
 function World.Open(options: Options): World
-	if not fs.isFile(options.Project) then
+	if not Paths.IsFile(options.Project) then
 		error(`Signet: project file {options.Project} not found (--project names your game's Rojo project)`, 0)
 	end
 	local host = makeHost({ Project = options.Project, RequireJest = false, IsolateModules = true })

@@ -30,6 +30,7 @@ local Scan = require("./lib/Scan")
 local TsTypes = require("./lib/TsTypes")
 local Zap = require("./lib/Zap")
 local Defs = require("./Defs")
+local Paths = require("./Paths")
 local World = require("./World")
 local Version = require("../src/Version")
 
@@ -307,7 +308,7 @@ end
 -- Only a missing file counts as no lock. A file with anything but a lock is an error,
 -- JSON null included.
 local function readLock(path: string): any?
-	if not fs.isFile(path) then
+	if not Paths.IsFile(path) then
 		return nil
 	end
 	local text = fs.readFile(path)
@@ -578,7 +579,7 @@ local function commandCheck(args: Args): number
 			if i == 2 and targetKey(candidate) == targetKey(beside[record]) then
 				continue
 			end
-			if fs.isFile(candidate) then
+			if Paths.IsFile(candidate) then
 				local text = fs.readFile(candidate)
 				local expected = LuauTypes.Generate(record, {
 					Params = paramsOf(module),
@@ -752,7 +753,7 @@ local SKIP_SCAN: { [string]: boolean } = {
 -- Schema conversion -----------------------------------------------------------
 
 local function collectSources(dir: string, out: { string })
-	if not fs.isDir(dir) then
+	if not Paths.IsDir(dir) then
 		return
 	end
 	local names = fs.readDir(dir)
@@ -791,7 +792,7 @@ local function commandConvert(args: Args): number
 		say(USAGE)
 		return 2
 	end
-	if not fs.isFile(input) then
+	if not Paths.IsFile(input) then
 		fail(`Signet: {input} not found`)
 	end
 	local sources: { string } = {}
@@ -842,7 +843,7 @@ local function commandConvert(args: Args): number
 	local outDir = flagString(args, "out", ".") :: string
 	local sourcePath = `{outDir}/{name}.luau`
 	local reportPath = `{outDir}/{name}.migration.md`
-	if fs.isFile(sourcePath) and not args.Flags.force then
+	if Paths.IsFile(sourcePath) and not args.Flags.force then
 		fail(`Signet: {sourcePath} exists; pass --force to overwrite it`)
 	end
 	writeFile(sourcePath, output.Source)
@@ -972,7 +973,7 @@ local function commandGen(args: Args): number
 	local current: { [string]: string } = {}
 	for _, name in ClassGen.Files do
 		local path = `{dir}/{name}`
-		if fs.isFile(path) then
+		if Paths.IsFile(path) then
 			current[name] = (string.gsub(fs.readFile(path), "\r\n", "\n"))
 		end
 	end

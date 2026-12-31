@@ -44,6 +44,12 @@ local function ensureLuneTypedefs()
 	if alias == nil then
 		fail("cli/.luaurc has no `lune` alias")
 	end
+	-- This PC may still have the typedefs of an older Lune, which would hide the
+	-- mistake.
+	local pinned = Tools.Version("lune")
+	if pinned ~= nil and string.find(alias, `/{pinned}/`, 1, true) == nil then
+		fail(`cli/.luaurc names {alias}, but rokit.toml pins Lune {pinned}`)
+	end
 	local home = process.env.USERPROFILE or process.env.HOME or ""
 	local dir = string.gsub(alias, "^~", home)
 	if fs.isDir(dir) then
