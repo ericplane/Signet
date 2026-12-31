@@ -1,0 +1,7 @@
+{
+  "name": "Signet",
+  "emitLegacyScripts": false,
+  "tree": {
+    "$path": "src"
+  }
+}

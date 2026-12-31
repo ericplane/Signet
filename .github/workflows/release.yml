@@ -1,0 +1,196 @@
+name: Release
+
+# A version tag (vX.Y.Z) runs the whole CI, stages and checks every artifact with
+# scripts/release/stage.py and runs each platform's signet binary on that platform. Then
+# it creates the GitHub release and publishes the Wally and npm packages from the staged
+# folders, never from the working tree.
+#
+# Started by hand (Actions > Release > Run workflow), it is a dry run: it does everything
+# up to the release and publishes nothing, from a tag too.
+#
+# The publishing jobs run in the `release` environment. Add required reviewers to it to
+# approve each release by hand. It holds WALLY_TOKEN, the token that `wally login` saves.
+# npm needs no secret: each package names this file and this environment as its trusted
+# publisher. scripts/release/README.md says how to set up both.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  stage:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: CompeyDev/setup-rokit@1d9390883f7ebce19d48f5b8d006e11d387c92ab # v0.2.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      # This workflow publishes normal releases only. npm would refuse a prerelease without
+      # --tag, and by then Wally and the GitHub release have already gone out.
+      - name: Refuse a prerelease or build tag
+        if: github.ref_type == 'tag' && (contains(github.ref_name, '-') || contains(github.ref_name, '+'))
+        run: |
+          echo "::error::$GITHUB_REF_NAME is a prerelease or build tag; this workflow publishes vX.Y.Z only"
+          exit 1
+      - name: Install roblox-ts and TypeScript (stage.py checks the staged npm package with them)
+        working-directory: types/test
+        run: npm install
+      # A tag run checks the changelog through --tag below. A run by hand checks it as if the
+      # tag for wally.toml's version had been pushed, so a dry run finds entries that are
+      # still under `## Unreleased`.
+      - name: Check versions and the CHANGELOG as a release would
+        if: github.ref_type != 'tag'
+        run: python scripts/release/versions.py --tag "v$(grep -m1 '^version' wally.toml | sed 's/.*"\(.*\)".*/\1/')"
+      - name: Stage and validate every artifact
+        run: python scripts/release/stage.py --out dist ${TAG_NAME:+--tag "$TAG_NAME"}
+        env:
+          TAG_NAME: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-staging
+          path: dist/
+          if-no-files-found: error
+
+  # Runs each platform's signet binary, the one rokit installs, on that platform.
+  # `signet version` must name the pinned Lune, and the binary's lock of a scratch game must
+  # equal the source CLI's byte for byte (stage.py --smoke-cli).
+  cli-smoke:
+    needs: stage
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-latest, target: linux-x86_64 }
+          - { runner: ubuntu-24.04-arm, target: linux-aarch64 }
+          - { runner: macos-15-intel, target: macos-x86_64 }
+          - { runner: macos-latest, target: macos-aarch64 }
+          - { runner: windows-latest, target: windows-x86_64 }
+          - { runner: windows-11-arm, target: windows-aarch64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-staging
+          path: dist
+      - name: Run the ${{ matrix.target }} binary
+        shell: bash
+        run: python scripts/release/stage.py --smoke-cli dist --target "$TARGET"
+        env:
+          TARGET: ${{ matrix.target }}
+
+  github-release:
+    needs: [stage, cli-smoke]
+    # A run by hand never publishes, even from a tag.
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-staging
+          path: dist
+      - name: Create the GitHub release with the models, the CLI binaries and their checksums
+        run: >-
+          gh release create "$TAG_NAME" --repo "$GITHUB_REPOSITORY" --title "Signet $TAG_NAME"
+          --notes-file dist/release-notes.md
+          dist/github/Signet.rbxm dist/github/Signet.rbxmx dist/github/SignetTest.rbxm dist/github/SignetGuards.rbxm
+          dist/github/signet-*.zip dist/github/SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+
+  # A release that a workflow's own token creates starts no other workflow, so the
+  # `release: published` trigger of docs.yml does not fire. A dispatch does start one, and
+  # its gate deploys because wally.toml now matches the latest release. This is a job of its
+  # own, so it can be run again without creating the release twice.
+  deploy-docs:
+    needs: github-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Start the docs deploy for this release
+        run: gh workflow run docs.yml --repo "$GITHUB_REPOSITORY" --ref "$TAG_NAME"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+
+  # Both registries refuse a version they already have. With one job for each package,
+  # "Re-run failed jobs" finishes a release that stopped half way.
+  publish-wally:
+    needs: [stage, cli-smoke]
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [signet, signet-guards]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: CompeyDev/setup-rokit@1d9390883f7ebce19d48f5b8d006e11d387c92ab # v0.2.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-staging
+          path: dist
+      - name: Publish ericplane/${{ matrix.package }}
+        run: |
+          wally login --project-path "dist/wally/$PACKAGE" --token "$WALLY_TOKEN"
+          wally publish --project-path "dist/wally/$PACKAGE"
+        env:
+          PACKAGE: ${{ matrix.package }}
+          WALLY_TOKEN: ${{ secrets.WALLY_TOKEN }}
+
+  publish-npm:
+    needs: [stage, cli-smoke]
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [signet, signet-guards]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-staging
+          path: dist
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          registry-url: "https://registry.npmjs.org"
+      # npm takes the identity of this run instead of a token and adds the provenance.
+      - name: Publish @rbxts/${{ matrix.package }} from the staged tarball
+        run: npm publish "./dist/npm/rbxts-$PACKAGE-"[0-9]*.tgz --access public
+        env:
+          PACKAGE: ${{ matrix.package }}

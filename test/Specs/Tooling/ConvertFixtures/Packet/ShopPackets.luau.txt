@@ -1,0 +1,34 @@
+--!strict
+-- ReplicatedStorage/Shared/ShopPackets: inventory and shop packets for an RPG (Packet 1.7).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Packet = require(ReplicatedStorage:WaitForChild("Packet"))
+
+local ItemStack = {
+	Id = Packet.NumberU16,
+	Count = Packet.NumberU16,
+}
+
+local CatalogEntry = {
+	Id = Packet.NumberU16,
+	Name = Packet.String,
+	Price = Packet.NumberU32,
+	Rarity = Packet.NumberU8,
+	Tint = Packet.Color3,
+	Icon = Packet.String,
+}
+
+local Packets = {}
+
+Packets.Inventory = Packet("Inventory", { ItemStack })
+Packets.Gold = Packet("Gold", Packet.NumberU32)
+Packets.Equip = Packet("Equip", Packet.NumberU8, Packet.NumberU16)
+Packets.Buy = Packet("Buy", Packet.NumberU16, Packet.NumberU8):Response(Packet.Boolean8, Packet.String)
+Packets.Buy.ResponseTimeout = 5
+Packets.Buy.ResponseTimeoutValue = false
+Packets.Sell = Packet("Sell", Packet.NumberU16, Packet.NumberU16):Response(Packet.NumberU32)
+Packets.Catalog = Packet("Catalog", Packet.NumberU8):Response({ CatalogEntry })
+Packets.Gift = Packet("Gift", Packet.Instance, ItemStack, Packet.StringLong)
+Packets.Restock = Packet("Restock", Packet.NumberU16, Packet.BooleanNumber)
+Packets.ConfirmPurchase = Packet("ConfirmPurchase", Packet.NumberU16, Packet.NumberU32):Response(Packet.Boolean8)
+
+return Packets

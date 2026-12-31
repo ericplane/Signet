@@ -1,0 +1,29 @@
+# Migration report: Lobby
+
+Converted by `signet convert --from blink` from `Lobby.blink`. Work through every box before
+shipping. Signet and the old library can run side by side while you rewrite the call sites event by event.
+
+Rate-limit presets (per player, per definition): Default 60/s burst 120, Input 60/s burst 300,
+Action 10/s burst 20, Economy 2/s burst 4, Chat 2/s burst 5, Upload 1/s burst 4, Rpc 20/s burst 40.
+
+## Module
+
+- [ ] option RemoteScope has no Signet equivalent and was ignored.
+- [ ] option ManualReplication has no Signet equivalent and was ignored.
+- [ ] SingleSync / SingleAsync events (SendChat, Whisper, ChatHistory, Typing, TypingState, SaveSettings, Vote.Started, Vote.Tally, 1 more) kept one listener, so a second On replaced the first; Signet's On adds a listener: disconnect the old one where your code calls On again.
+
+## Definitions
+
+- [ ] **SendChat**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Whisper**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Typing**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **SaveSettings**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **SaveSettings**: unknown became t.Unknown(): it carries nil, booleans, numbers, strings, buffers, Vector3 and tables of them, not Instances or other datatypes (Blink's unknown did).
+- [ ] **SaveSettings**: map has no size bound in Blink; Signet defaults to 64 entries (t.Map(K, V, max) to raise it).
+- [ ] **SaveSettings**: the t.Unknown bound 1024 became 125 so the record fits Signet's 256 KB client-to-server decode budget.
+- [ ] **SaveSettings**: carries t.Unknown from the client, so it sets AllowUnknown = true (the source accepted any value here too); replace it with a typed schema.
+- [ ] **Vote.Cast**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Vote.Cast**: Call: Polling: drain it with Net.Iter(face) in your system loop.
+- [ ] **Vote.Tally**: map has no size bound in Blink; Signet defaults to 64 entries (t.Map(K, V, max) to raise it).
+- [ ] **GetPlayerCard**: client-reachable: confirm RateLimit "Rpc" and add a Guard or server authority.
+- [ ] **GetPlayerCard**: set became a struct of t.Bool (Blink's value type): send every flag, true or false (Blink read a missing flag as false).

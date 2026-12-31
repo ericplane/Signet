@@ -1,0 +1,43 @@
+-- Game code that uses LobbyPackets (scanned for directions and handler parameter names).
+
+-- ServerScriptService/LobbyServer.server.luau
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Packets = require(ReplicatedStorage.Shared.LobbyPackets)
+local Chat = require(script.Parent.Chat)
+
+Packets.Chat.OnServerEvent:Connect(function(player, channel: number, text: string)
+	Chat.Post(player, channel, text)
+end)
+
+Packets.Typing.OnServerEvent:Connect(function(player, typing)
+	Chat.SetTyping(player, typing)
+end)
+
+Packets.Vote.OnServerEvent:Connect(function(player, mapIndex)
+	Chat.Vote(player, mapIndex)
+end)
+
+Packets.Settings.OnServerEvent:Connect(function(player, settings)
+	Chat.SaveSettings(player, settings)
+end)
+
+Packets.Analytics.OnServerEvent:Connect(function(player, event: string, payload)
+	Chat.Track(player, event, payload)
+end)
+
+-- StarterPlayerScripts/LobbyClient.client.luau
+Packets.ChatMessage.OnClientEvent:Connect(function(author: Instance, channel: number, text: string, color: Color3)
+	print(author, channel, text, color)
+end)
+
+Packets.Typing.OnClientEvent:Connect(function(typing)
+	print(typing)
+end)
+
+Packets.VoteStarted.OnClientEvent:Connect(function(vote)
+	print(vote.Maps, vote.EndsAt)
+end)
+
+Packets.Tally.OnClientEvent:Connect(function(counts)
+	print(counts)
+end)

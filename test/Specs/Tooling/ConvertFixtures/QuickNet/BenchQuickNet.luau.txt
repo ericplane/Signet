@@ -1,0 +1,71 @@
+-- The bench's QuickNet 0.4.0-beta definitions (bench/src/Adapters/QuickNet.luau: its register() with RelaxLimits
+-- off, the S1-S12 payloads) as one ordinary definition module, the way a game returns its events.
+-- BenchQuickNet.game.txt is that adapter: the converter scans its OnServerEvent / OnClientEvent / Fire... uses for
+-- each event's direction.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local QN = require(ReplicatedStorage.Packages.QuickNet)
+local D = QN.Data
+
+local MANY_EVENTS = 100
+
+local function manyName(index: number): string
+	return string.format("Event%03d", index)
+end
+
+local function Entity()
+	return {
+		id = D.NumberU16,
+		pos = D.Vector3F32,
+		rot = D.Vector3F16,
+		hp = D.NumberU8,
+		alive = D.Boolean,
+		crouching = D.Boolean,
+		sprinting = D.Boolean,
+		grounded = D.Boolean,
+	}
+end
+
+local function Mixed()
+	return {
+		name = D.String,
+		title = D.optional(D.String),
+		level = D.NumberU16,
+		guild = D.optional({ name = D.String, rank = D.NumberU8, motto = D.optional(D.String) }),
+		settings = { volume = D.NumberU8, sensitivity = D.NumberF32, language = D.optional(D.String) },
+		lastMessage = D.optional(D.String),
+	}
+end
+
+local function Inventory()
+	return {
+		rev = D.NumberU16,
+		gold = D.NumberU32,
+		items = {
+			{ id = D.NumberU16, count = D.NumberU16, name = D.String, rarity = D.NumberU8, equipped = D.Boolean },
+		},
+	}
+end
+
+local net = {
+	Entities = QN:register("BenchEntities", { Entity() }),
+	Bools = QN:register("BenchBools", { D.Boolean }),
+	MixedDown = QN:register("BenchMixedDown", Mixed()),
+	MixedUp = QN:register("BenchMixedUp", Mixed()),
+	Small = QN:register("BenchSmall", D.NumberU8, D.NumberF32),
+	Echo = QN:register("BenchEcho", D.NumberU32):Response(D.NumberU32),
+}
+net.Inventory = QN:register("BenchInventory", Inventory())
+net.Upload = QN:register("BenchUpload", Inventory())
+net.Targets = QN:register("BenchTargets", { { target = D.Instance, hp = D.NumberU8, pos = D.Vector3F32 } })
+net.Hit = QN:register("BenchHit", D.Instance, D.Vector3F32, D.Vector3F32, D.NumberU8)
+net.Many = table.create(MANY_EVENTS)
+for i = 1, MANY_EVENTS do
+	net.Many[i] = QN:register(manyName(i), D.NumberU16, D.NumberF32)
+end
+net.Crowd = QN:register("BenchCrowd", { { id = D.NumberU16, seq = D.NumberU16, pos = D.Vector3F32, yaw = D.NumberF16 } })
+net.Records = QN:register(
+	"BenchRecords",
+	{ { id = D.NumberU16, count = D.NumberU16, level = D.NumberU8, equipped = D.Boolean } }
+)
+
+return net

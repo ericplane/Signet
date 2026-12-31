@@ -1,0 +1,239 @@
+{
+  "About": "Baselines of lune/check-native (the native step of lune/test-all), written by `lune run lune/check-native -- --update --reason=\"...\"`: ladder2 units per src module; budget per module the module and the total at their baseline (exact). bench/gates/README.md.",
+  "Lune": "Lune 0.11.2+748",
+  "Modules": {
+    "src/Codec/Arity.luau": {
+      "Hash": "fcf21670de29",
+      "Units": 35
+    },
+    "src/Codec/Columnar.luau": {
+      "Hash": "06b3a2d0950d",
+      "Units": 70
+    },
+    "src/Codec/Compact.luau": {
+      "Hash": "47db85b0bed6",
+      "Units": 14
+    },
+    "src/Codec/Delta.luau": {
+      "Hash": "c1c7acbebf20",
+      "Units": 106
+    },
+    "src/Codec/DeltaApply.luau": {
+      "Hash": "fb7b14f51991",
+      "Units": 63
+    },
+    "src/Codec/DeltaRecord.luau": {
+      "Hash": "7d5d36714ee5",
+      "Units": 57
+    },
+    "src/Codec/Flat.luau": {
+      "Hash": "f1cbf94fc353",
+      "Units": 27
+    },
+    "src/Codec/FlatRead.luau": {
+      "Hash": "4aab189df0e8",
+      "Units": 21
+    },
+    "src/Codec/Generic.luau": {
+      "Hash": "cf294fc73ae6",
+      "Units": 38
+    },
+    "src/Codec/Heap.luau": {
+      "Hash": "d21be5d0b5c3",
+      "Units": 1
+    },
+    "src/Codec/Items.luau": {
+      "Hash": "b6ae0c4aa215",
+      "Units": 44
+    },
+    "src/Codec/Put.luau": {
+      "Hash": "83853a58c134",
+      "Units": 17
+    },
+    "src/Codec/Quant.luau": {
+      "Hash": "8a0c7728492e",
+      "Units": 10
+    },
+    "src/Codec/Reader.luau": {
+      "Hash": "ce9bc1eb55f6",
+      "Units": 127
+    },
+    "src/Codec/Refs.luau": {
+      "Hash": "2c9b88fa2b00",
+      "Units": 12
+    },
+    "src/Codec/Rows.luau": {
+      "Hash": "9a2e438373de",
+      "Units": 15
+    },
+    "src/Codec/Utf8.luau": {
+      "Hash": "efdb3e88dfeb",
+      "Units": 4
+    },
+    "src/Codec/Writer.luau": {
+      "Hash": "1ca50986ded0",
+      "Units": 109
+    },
+    "src/Core/Native.luau": {
+      "Hash": "3c98b7cbec1d",
+      "Units": 1
+    },
+    "src/Features/Values.luau": {
+      "Hash": "e5040c41cb27",
+      "Units": 58
+    },
+    "src/Gate/Backlog.luau": {
+      "Hash": "90a0badcc960",
+      "Units": 9
+    },
+    "src/Gate/Bucket.luau": {
+      "Hash": "b03f7efccf79",
+      "Units": 9
+    },
+    "src/Gate/Gate.luau": {
+      "Hash": "8fa1ced62ad9",
+      "Units": 174
+    },
+    "src/Gate/Violations.luau": {
+      "Hash": "3833b2721635",
+      "Units": 4
+    },
+    "src/Rpc/Rpc.luau": {
+      "Hash": "e80748db2820",
+      "Units": 80
+    },
+    "src/Runtime.luau": {
+      "Hash": "96bc88dac321",
+      "Units": 11
+    },
+    "src/Sched/Armed.luau": {
+      "Hash": "11437ecd7fcb",
+      "Units": 10
+    },
+    "src/Sched/Budget.luau": {
+      "Hash": "d2a27bcb7335",
+      "Units": 66
+    },
+    "src/Sched/Datagram.luau": {
+      "Hash": "c1c31dca0766",
+      "Units": 153
+    },
+    "src/Sched/Dispatch.luau": {
+      "Hash": "0b6c75a94edf",
+      "Units": 97
+    },
+    "src/Sched/Fanout.luau": {
+      "Hash": "1210b0b2c6d4",
+      "Units": 145
+    },
+    "src/Sched/Flush.luau": {
+      "Hash": "7b3f18d5eb6c",
+      "Units": 8
+    },
+    "src/Sched/FlushClient.luau": {
+      "Hash": "f8b0a2c7d467",
+      "Units": 137
+    },
+    "src/Sched/FlushServer.luau": {
+      "Hash": "63746ed1e7ff",
+      "Units": 210
+    },
+    "src/Sched/Frames.luau": {
+      "Hash": "6bcf51b95777",
+      "Units": 33
+    },
+    "src/Sched/Hold.luau": {
+      "Hash": "389db42c7ad7",
+      "Units": 58
+    },
+    "src/Sched/LatestRx.luau": {
+      "Hash": "31008860b862",
+      "Units": 13
+    },
+    "src/Sched/Phase.luau": {
+      "Hash": "96668f822d7f",
+      "Units": 23
+    },
+    "src/Sched/Stream.luau": {
+      "Hash": "f1e8c6c0e3d6",
+      "Units": 191
+    },
+    "src/Sched/Tab.luau": {
+      "Hash": "de730fb02e66",
+      "Units": 48
+    },
+    "src/Sched/Wake.luau": {
+      "Hash": "b4daf884460e",
+      "Units": 11
+    },
+    "src/Schema/Faces.luau": {
+      "Hash": "1c39108efc6d",
+      "Units": 55
+    },
+    "src/Security/Blake3Mac.luau": {
+      "Hash": "69813f2edcb6",
+      "Units": 2
+    },
+    "src/Security/ChaChaBor.luau": {
+      "Hash": "b517766ac4bf",
+      "Units": 10
+    },
+    "src/Security/Decoy.luau": {
+      "Hash": "0d0ad39abbb5",
+      "Units": 4
+    },
+    "src/Security/Frame.luau": {
+      "Hash": "931c0c619e10",
+      "Units": 23
+    },
+    "src/Security/GroupKeys.luau": {
+      "Hash": "66442ab0d7e0",
+      "Units": 4
+    },
+    "src/Security/Poly1305.luau": {
+      "Hash": "8956423ef7bf",
+      "Units": 17
+    },
+    "src/Security/Salt.luau": {
+      "Hash": "3d0e3a2fb18d",
+      "Units": 6
+    },
+    "src/Security/X25519.luau": {
+      "Hash": "b7bda92eb44c",
+      "Units": 83
+    },
+    "src/Session/Lifecycle.luau": {
+      "Hash": "58dbd58efc91",
+      "Units": 5
+    },
+    "src/Session/Server.luau": {
+      "Hash": "cc1de0aa88bc",
+      "Units": 8
+    },
+    "src/Wire/Ids.luau": {
+      "Hash": "13bc606155cb",
+      "Units": 6
+    },
+    "src/Wire/Plain.luau": {
+      "Hash": "14596da3f906",
+      "Units": 14
+    },
+    "src/Wire/Planes.luau": {
+      "Hash": "bef6608e2694",
+      "Units": 4
+    },
+    "src/Wire/Records.luau": {
+      "Hash": "0b06dc675cbe",
+      "Units": 122
+    },
+    "src/Wire/Writers.luau": {
+      "Hash": "de7c012c0e47",
+      "Units": 21
+    }
+  },
+  "N0": 1874,
+  "Platform": "windows-x86_64",
+  "Ruler": "b35f303d5632",
+  "Source": "319eedb3257f",
+  "Total": 2703
+}

@@ -1,2 +1,6 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Text files have LF line ends in the repository and in every checkout.
+* text=auto eol=lf
+# The vendored libraries and the other compilers' output stay byte for byte as they were
+# fetched or generated (bench/vendor/README.md).
+bench/vendor/** -text linguist-vendored
+bench/generated/** -text linguist-generated

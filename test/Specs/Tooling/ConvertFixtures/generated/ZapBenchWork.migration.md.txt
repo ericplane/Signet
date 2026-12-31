@@ -1,0 +1,30 @@
+# Migration report: ZapBenchWork
+
+Converted by `signet convert --from zap` from `bench/idl/BenchWork.zap`. Work through every box before
+shipping. Signet and the old library can run side by side while you rewrite the call sites event by event.
+
+Rate-limit presets (per player, per definition): Default 60/s burst 120, Input 60/s burst 300,
+Action 10/s burst 20, Economy 2/s burst 4, Chat 2/s burst 5, Upload 1/s burst 4, Rpc 20/s burst 40.
+
+## Module
+
+- [ ] opt remote_scope = "BENCH_ZAP_WORK": Signet uses its own two remotes for every define; nothing to configure.
+- [ ] opt casing = "PascalCase": Signet's API is PascalCase (Fire, On, Invoke) whatever Zap's casing was; update call sites.
+- [ ] opt yield_type = "yield": Signet's Invoke yields and returns the value (Try returns a result); rewrite future / promise handling at the call sites.
+- [ ] **Item**: string.utf8(..16) counts characters and Zap checks at most 64 bytes, so it became t.String(64) (Signet counts bytes and checks UTF-8 on what clients send); lower it to 16 for ASCII text.
+- [ ] **TargetState**: Instance became t.AnyInstance: name the class (t.Instance.BasePart) so Signet checks IsA.
+- [ ] opt server_output, client_output, types_output: Signet generates no network code; this define module is the only output (`signet types` writes the static types).
+- [ ] SingleSync / SingleAsync events (Inventory, Upload, Targets, Hit) kept one callback (SetCallback replaced the previous one); Signet's On adds a listener: disconnect the old one where your code sets a new callback.
+
+## Definitions
+
+- [ ] **Inventory**: bytes per event (Zap -> Signet, worst case): 159,752 B -> 156,168 B (-3,584 B).
+- [ ] **Upload**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Upload**: the source's own bounds make this record larger than Net.Define accepts (16 KB from a client, or 64 KB with RateLimit = "Upload"; 256 KB decoded; 64 / 255 Instance refs), so they are lowered below; to keep them, split it or send a t.Buffer you decode yourself.
+- [ ] **Upload**: bytes per event (Zap -> Signet, worst case): 16,349 B -> 15,983 B (-366 B).
+- [ ] **Upload**: the string bound 64 in Item became 32 so the record fits Signet's 256 KB client-to-server decode budget; every definition using Item gets the lower bound.
+- [ ] **Upload**: the array bound 1024 became 419 so the record fits Signet's 256 KB client-to-server decode budget.
+- [ ] **Targets**: bytes per event (Zap -> Signet, worst case): 417 B -> 417 B (same).
+- [ ] **Hit**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Hit**: Instance became t.AnyInstance: name the class (t.Instance.BasePart) so Signet checks IsA.
+- [ ] **Hit**: bytes per event (Zap -> Signet, worst case): 25 B -> 27 B (+2 B).

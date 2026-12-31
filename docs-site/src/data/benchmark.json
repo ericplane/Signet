@@ -1,0 +1,522 @@
+{
+  "date": "2026-12-31",
+  "securityDate": "2026-12-31",
+  "workloads": 7,
+  "settings": {
+    "entities": 100,
+    "entityRate": 20,
+    "smallRate": 60,
+    "stressRate": 1200,
+    "crowdEntities": 150,
+    "crowdRate": 30,
+    "replays": 1000,
+    "malformed": 2000,
+    "oversized": 20
+  },
+  "setups": [
+    {"name": "Signet", "version": "0.1.0", "place": [1, 1], "score": 3.75, "places": {"Bandwidth": [2, 1], "CPU": [4, 2], "Latency": [1, 14], "StateSync": [10, 1], "Security": [1, 1]}, "means": {"Bandwidth": 3.143, "CPU": 4.875, "Latency": 1, "StateSync": 3.167, "Security": 1.2}},
+    {"name": "Courier", "version": "0.3.2", "place": [2, 1], "score": 4.75, "places": {"Bandwidth": [5, 1], "CPU": [1, 1], "Latency": [1, 14], "StateSync": [2, 1], "Security": [2, 8]}, "means": {"Bandwidth": 5, "CPU": 1.875, "Latency": 1, "StateSync": 2, "Security": 1.4}},
+    {"name": "NetRayCompile", "version": "0.2.1", "place": [3, 1], "score": 7.25, "places": {"Bandwidth": [4, 1], "CPU": [12, 1], "Latency": [1, 14], "StateSync": [3, 3], "Security": [2, 8]}, "means": {"Bandwidth": 4.143, "CPU": 6.375, "Latency": 1, "StateSync": 2.25, "Security": 1.4}},
+    {"name": "BitNet", "version": "3.3.0", "place": [4, 1], "score": 7.625, "places": {"Bandwidth": [6, 1], "CPU": [3, 1], "Latency": [1, 14], "StateSync": [11, 1], "Security": [14, 1]}, "means": {"Bandwidth": 5.143, "CPU": 4.375, "Latency": 1, "StateSync": 3.25, "Security": 6.8}},
+    {"name": "BlinkBlox", "version": "1.9.2", "place": [5, 1], "score": 7.75, "places": {"Bandwidth": [1, 1], "CPU": [4, 2], "Latency": [20, 1], "StateSync": [7, 1], "Security": [2, 8]}, "means": {"Bandwidth": 2.857, "CPU": 4.875, "Latency": 9.714, "StateSync": 2.583, "Security": 1.4}},
+    {"name": "QuickNet", "version": "0.4.0-beta", "place": [6, 1], "score": 8.125, "places": {"Bandwidth": [10, 1], "CPU": [2, 1], "Latency": [1, 14], "StateSync": [1, 1], "Security": [13, 1]}, "means": {"Bandwidth": 7.571, "CPU": 3, "Latency": 1, "StateSync": 1.25, "Security": 6}},
+    {"name": "Jolt", "version": "4.4.1", "place": [7, 1], "score": 9.625, "places": {"Bandwidth": [14, 1], "CPU": [7, 1], "Latency": [1, 14], "StateSync": [8, 1], "Security": [10, 1]}, "means": {"Bandwidth": 11.286, "CPU": 5.5, "Latency": 1, "StateSync": 2.75, "Security": 4}},
+    {"name": "ByteNet", "version": "0.4.6", "place": [8, 1], "score": 11.125, "places": {"Bandwidth": [13, 1], "CPU": [6, 1], "Latency": [1, 14], "StateSync": [6, 1], "Security": [18, 1]}, "means": {"Bandwidth": 9.714, "CPU": 5, "Latency": 1, "StateSync": 2.333, "Security": 13}},
+    {"name": "Blink", "version": "0.18.9", "place": [9, 2], "score": 11.25, "places": {"Bandwidth": [8, 2], "CPU": [8, 1], "Latency": [1, 14], "StateSync": [9, 1], "Security": [21, 1]}, "means": {"Bandwidth": 7, "CPU": 5.625, "Latency": 1, "StateSync": 2.917, "Security": 16.2}},
+    {"name": "Satset", "version": "0.6.0", "place": [9, 2], "score": 11.25, "places": {"Bandwidth": [8, 2], "CPU": [18, 1], "Latency": [1, 14], "StateSync": [13, 1], "Security": [11, 1]}, "means": {"Bandwidth": 7, "CPU": 9.25, "Latency": 1, "StateSync": 4.583, "Security": 4.4}},
+    {"name": "Lync", "version": "4.0.3", "place": [11, 1], "score": 11.375, "places": {"Bandwidth": [3, 1], "CPU": [20, 1], "Latency": [1, 14], "StateSync": [14, 1], "Security": [15, 1]}, "means": {"Bandwidth": 3.571, "CPU": 14.625, "Latency": 1, "StateSync": 4.75, "Security": 7}},
+    {"name": "Red", "version": "2.3.2", "place": [12, 2], "score": 11.875, "places": {"Bandwidth": [20, 2], "CPU": [14, 1], "Latency": [1, 14], "StateSync": [19, 1], "Security": [2, 8]}, "means": {"Bandwidth": 17.714, "CPU": 7, "Latency": 1, "StateSync": 8.333, "Security": 1.4}},
+    {"name": "RemoteEvent", "version": "engine", "place": [12, 2], "score": 11.875, "places": {"Bandwidth": [15, 1], "CPU": [11, 1], "Latency": [15, 3], "StateSync": [16, 1], "Security": [2, 8]}, "means": {"Bandwidth": 16.571, "CPU": 6.125, "Latency": 4.429, "StateSync": 7.75, "Security": 1.4}},
+    {"name": "BridgeNet2", "version": "1.0.0", "place": [14, 2], "score": 12.625, "places": {"Bandwidth": [20, 2], "CPU": [17, 1], "Latency": [1, 14], "StateSync": [15, 1], "Security": [2, 8]}, "means": {"Bandwidth": 17.714, "CPU": 9, "Latency": 1, "StateSync": 7.583, "Security": 1.4}},
+    {"name": "ByteNetMax", "version": "0.2.7", "place": [14, 2], "score": 12.625, "places": {"Bandwidth": [12, 1], "CPU": [9, 1], "Latency": [1, 14], "StateSync": [3, 3], "Security": [22, 1]}, "means": {"Bandwidth": 9.429, "CPU": 5.875, "Latency": 1, "StateSync": 2.25, "Security": 20}},
+    {"name": "Comm", "version": "1.0.1", "place": [16, 1], "score": 12.875, "places": {"Bandwidth": [16, 3], "CPU": [13, 1], "Latency": [15, 3], "StateSync": [20, 1], "Security": [2, 8]}, "means": {"Bandwidth": 16.714, "CPU": 6.625, "Latency": 4.429, "StateSync": 9.167, "Security": 1.4}},
+    {"name": "Packet", "version": "1.7", "place": [17, 1], "score": 13.25, "places": {"Bandwidth": [7, 1], "CPU": [10, 1], "Latency": [19, 1], "StateSync": [3, 3], "Security": [17, 1]}, "means": {"Bandwidth": 6.429, "CPU": 6, "Latency": 9.571, "StateSync": 2.25, "Security": 8}},
+    {"name": "RbxNet", "version": "3.0.10", "place": [18, 2], "score": 13.375, "places": {"Bandwidth": [16, 3], "CPU": [15, 1], "Latency": [15, 3], "StateSync": [17, 2], "Security": [2, 8]}, "means": {"Bandwidth": 16.714, "CPU": 7.25, "Latency": 4.429, "StateSync": 7.917, "Security": 1.4}},
+    {"name": "Zap", "version": "0.6.29", "place": [18, 2], "score": 13.375, "places": {"Bandwidth": [11, 1], "CPU": [16, 1], "Latency": [1, 14], "StateSync": [12, 1], "Security": [19, 1]}, "means": {"Bandwidth": 7.714, "CPU": 8, "Latency": 1, "StateSync": 4.333, "Security": 15}},
+    {"name": "Remo", "version": "1.5.3", "place": [20, 1], "score": 18.5, "places": {"Bandwidth": [16, 3], "CPU": [19, 1], "Latency": [18, 1], "StateSync": [17, 2], "Security": [20, 1]}, "means": {"Bandwidth": 16.714, "CPU": 11.375, "Latency": 4.5, "StateSync": 7.917, "Security": 15.4}},
+    {"name": "NetRay", "version": "1.1.6", "place": [21, 1], "score": 19.25, "places": {"Bandwidth": [22, 1], "CPU": [21, 1], "Latency": [22, 1], "StateSync": [22, 1], "Security": [12, 1]}, "means": {"Bandwidth": 18.429, "CPU": 16.125, "Latency": 16.286, "StateSync": 20.75, "Security": 5.4}},
+    {"name": "Warp10", "version": "1.0.14", "place": [22, 1], "score": 19.5, "places": {"Bandwidth": [19, 1], "CPU": [22, 1], "Latency": [21, 1], "StateSync": [21, 1], "Security": [16, 1]}, "means": {"Bandwidth": 17.286, "CPU": 20, "Latency": 13.143, "StateSync": 10.917, "Security": 7.4}}
+  ],
+  "modes": [
+    {"name": "Signet (Off)", "version": "0.1.0", "place": [1, 1], "score": 3.125, "places": {"Bandwidth": [1, 1], "CPU": [3, 1], "Latency": [1, 14], "StateSync": [9, 2], "Security": [1, 1]}, "means": {"Bandwidth": 2.571, "CPU": 3.375, "Latency": 1, "StateSync": 2.917, "Security": 1.2}},
+    {"name": "Signet (S2C signed)", "version": "0.1.0", "place": [1, 1], "score": 4.625, "places": {"Bandwidth": [4, 1], "CPU": [6, 1], "Latency": [1, 14], "StateSync": [11, 1], "Security": [1, 1]}, "means": {"Bandwidth": 4.571, "CPU": 5.25, "Latency": 1, "StateSync": 3.333, "Security": 1.2}}
+  ],
+  "signet": {
+    "Bandwidth": [
+      {"scenario": "EntitiesMoving20", "metric": "SenderBytesPerMsg", "place": [1, 3]},
+      {"scenario": "EntitiesMoving60", "metric": "SenderBytesPerMsg", "place": [1, 3]},
+      {"scenario": "SmallEvents", "metric": "SenderBytesPerMsg", "place": [13, 2]},
+      {"scenario": "SmallEventsStress", "metric": "SenderBytesPerMsg", "place": [1, 2]},
+      {"scenario": "Booleans", "metric": "SenderBytesPerMsg", "place": [1, 6]},
+      {"scenario": "MixedStrings", "metric": "SenderBytesPerMsg", "place": [4, 1]},
+      {"scenario": "Burst", "metric": "SenderBytesPerMsg", "place": [1, 2]}
+    ],
+    "CPU": [
+      {"scenario": "EntitiesMoving20", "metric": "SrvSpanCpuMsPerSec", "place": [2, 1]},
+      {"scenario": "EntitiesMoving60", "metric": "SrvSpanCpuMsPerSec", "place": [2, 1]},
+      {"scenario": "Booleans", "metric": "SrvSpanCpuMsPerSec", "place": [5, 1]},
+      {"scenario": "Idle", "metric": "SrvSpanCpuMsPerSec", "place": [4, 1]},
+      {"scenario": "SmallEvents", "metric": "CliSpanCpuMsPerSec", "place": [17, 1]},
+      {"scenario": "SmallEventsStress", "metric": "CliSpanCpuMsPerSec", "place": [5, 3]},
+      {"scenario": "Burst", "metric": "CliSpanCpuMsPerSec", "place": [1, 13]},
+      {"scenario": "Idle", "metric": "CliSpanCpuMsPerSec", "place": [3, 3]}
+    ],
+    "Latency": [
+      {"scenario": "EntitiesMoving20", "metric": "LatP50Ms", "place": [1, 20]},
+      {"scenario": "EntitiesMoving60", "metric": "LatP50Ms", "place": [1, 20]},
+      {"scenario": "SmallEvents", "metric": "LatP50Ms", "place": [1, 20]},
+      {"scenario": "SmallEventsStress", "metric": "LatP50Ms", "place": [1, 20]},
+      {"scenario": "Booleans", "metric": "LatP50Ms", "place": [1, 20]},
+      {"scenario": "MixedStrings", "metric": "LatP50Ms", "place": [1, 19]},
+      {"scenario": "Burst", "metric": "LatP50Ms", "place": [1, 14]},
+      {"scenario": "EntitiesMoving20", "metric": "LatP99Ms", "place": [1, 20]},
+      {"scenario": "EntitiesMoving60", "metric": "LatP99Ms", "place": [1, 20]},
+      {"scenario": "SmallEvents", "metric": "LatP99Ms", "place": [1, 20]},
+      {"scenario": "SmallEventsStress", "metric": "LatP99Ms", "place": [1, 14]},
+      {"scenario": "Booleans", "metric": "LatP99Ms", "place": [1, 20]},
+      {"scenario": "MixedStrings", "metric": "LatP99Ms", "place": [1, 19]},
+      {"scenario": "Burst", "metric": "LatP99Ms", "place": [1, 15]}
+    ],
+    "StateSync": [
+      {"scenario": "StateCrowd", "metric": "StateAgeMeanMs", "place": [1, 21]},
+      {"scenario": "StateCrowd", "metric": "StateAgeP99Ms", "place": [1, 17]},
+      {"scenario": "StateKeyed", "metric": "StateConvergeMs", "place": [1, 20]},
+      {"scenario": "StateKeyed", "metric": "StateKBps", "place": [1, 3]},
+      {"scenario": "StateCrowd", "metric": "StateCrowdKBps", "place": [3, 1]},
+      {"scenario": "StateCrowd", "metric": "StateSrvCpuMsPerSec", "place": [5, 2]},
+      {"scenario": "StateKeyed", "metric": "StateSrvCpuMsPerSec", "place": [19, 1]}
+    ],
+    "Security": [
+      {"scenario": "CraftedValues", "place": [1, 11]},
+      {"scenario": "RemoteSpyRefire", "place": [2, 1]},
+      {"scenario": "MalformedCalls", "place": [1, 12]},
+      {"scenario": "OversizedCalls", "place": [1, 17]},
+      {"scenario": "NestedBombs", "place": [1, 16]}
+    ]
+  },
+  "ranges": {"Bandwidth": [1, 3], "CPU": [3, 9], "Latency": [2, 14]},
+  "charts": [
+    {
+      "category": "Bandwidth",
+      "scenario": "EntitiesMoving20",
+      "metric": "SenderBytesPerMsg",
+      "rows": [
+        {"name": "Signet", "value": 39.746, "place": [1, 3]},
+        {"name": "BitNet", "value": 39.761, "place": [1, 3]},
+        {"name": "BlinkBlox", "value": 40.3, "place": [1, 3]},
+        {"name": "Lync", "value": 40.532, "place": [3, 1]},
+        {"name": "Courier", "value": 41.369, "place": [5, 3]},
+        {"name": "QuickNet", "value": 41.608, "place": [5, 3]},
+        {"name": "Satset", "value": 41.759, "place": [5, 3]},
+        {"name": "Blink", "value": 42.945, "place": [8, 2]},
+        {"name": "NetRayCompile", "value": 42.962, "place": [8, 2]},
+        {"name": "Packet", "value": 45.733, "place": [10, 1]},
+        {"name": "Zap", "value": 47.056, "place": [11, 1]},
+        {"name": "ByteNetMax", "value": 48.651, "place": [12, 2]},
+        {"name": "ByteNet", "value": 48.69, "place": [12, 2]},
+        {"name": "Jolt", "value": 49.894, "place": [14, 1]},
+        {"name": "Warp10", "value": 39.386, "place": [15, 1]},
+        {"name": "NetRay", "value": 80.532, "place": [16, 1]},
+        {"name": "Comm", "value": 196.854, "place": [17, 6]},
+        {"name": "Remo", "value": 197.024, "place": [17, 6]},
+        {"name": "RbxNet", "value": 197.142, "place": [17, 6]},
+        {"name": "RemoteEvent", "value": 197.168, "place": [17, 6]},
+        {"name": "BridgeNet2", "value": 197.469, "place": [17, 6]},
+        {"name": "Red", "value": 197.56, "place": [17, 6]}
+      ],
+      "modes": [
+        {"name": "Signet (Off)", "value": 39.791, "place": [1, 3]},
+        {"name": "Signet (S2C signed)", "value": 39.837, "place": [1, 3]}
+      ]
+    },
+    {
+      "category": "Bandwidth",
+      "scenario": "SmallEvents",
+      "metric": "SenderBytesPerMsg",
+      "rows": [
+        {"name": "Packet", "value": 0.906, "place": [1, 1]},
+        {"name": "Courier", "value": 1.11, "place": [2, 3]},
+        {"name": "NetRayCompile", "value": 1.111, "place": [2, 3]},
+        {"name": "BlinkBlox", "value": 1.147, "place": [2, 3]},
+        {"name": "Lync", "value": 1.164, "place": [4, 2]},
+        {"name": "ByteNetMax", "value": 1.167, "place": [4, 2]},
+        {"name": "ByteNet", "value": 1.187, "place": [5, 2]},
+        {"name": "BitNet", "value": 1.206, "place": [5, 2]},
+        {"name": "Blink", "value": 1.216, "place": [7, 1]},
+        {"name": "QuickNet", "value": 1.236, "place": [9, 1]},
+        {"name": "Satset", "value": 1.24, "place": [10, 2]},
+        {"name": "Zap", "value": 1.24, "place": [10, 2]},
+        {"name": "Jolt", "value": 1.388, "place": [13, 2]},
+        {"name": "Signet", "value": 1.398, "place": [13, 2]},
+        {"name": "Remo", "value": 1.615, "place": [15, 4]},
+        {"name": "RemoteEvent", "value": 1.64, "place": [15, 4]},
+        {"name": "Comm", "value": 1.641, "place": [15, 4]},
+        {"name": "RbxNet", "value": 1.657, "place": [15, 4]},
+        {"name": "Warp10", "value": 1.866, "place": [19, 1]},
+        {"name": "BridgeNet2", "value": 2.024, "place": [20, 1]},
+        {"name": "Red", "value": 2.236, "place": [21, 1]},
+        {"name": "NetRay", "value": 2.759, "place": [22, 1]}
+      ],
+      "modes": [
+        {"name": "Signet (Off)", "value": 1.128, "place": [4, 3]},
+        {"name": "Signet (S2C signed)", "value": 1.381, "place": [13, 2]}
+      ]
+    },
+    {
+      "category": "CPU",
+      "scenario": "EntitiesMoving20",
+      "metric": "SrvSpanCpuMsPerSec",
+      "rows": [
+        {"name": "Courier", "value": 1.469, "place": [1, 1]},
+        {"name": "Signet", "value": 1.842, "place": [2, 1]},
+        {"name": "BlinkBlox", "value": 2.612, "place": [3, 4]},
+        {"name": "Satset", "value": 2.698, "place": [3, 4]},
+        {"name": "QuickNet", "value": 2.768, "place": [3, 4]},
+        {"name": "NetRayCompile", "value": 2.79, "place": [3, 4]},
+        {"name": "BitNet", "value": 3.161, "place": [4, 1]},
+        {"name": "Blink", "value": 3.435, "place": [6, 1]},
+        {"name": "ByteNetMax", "value": 3.454, "place": [7, 3]},
+        {"name": "ByteNet", "value": 3.614, "place": [7, 3]},
+        {"name": "Jolt", "value": 3.853, "place": [7, 3]},
+        {"name": "Zap", "value": 4.382, "place": [8, 1]},
+        {"name": "Packet", "value": 4.371, "place": [11, 1]},
+        {"name": "RemoteEvent", "value": 4.553, "place": [12, 4]},
+        {"name": "RbxNet", "value": 4.614, "place": [12, 4]},
+        {"name": "Remo", "value": 4.716, "place": [12, 4]},
+        {"name": "Comm", "value": 4.934, "place": [12, 4]},
+        {"name": "BridgeNet2", "value": 5.143, "place": [14, 1]},
+        {"name": "Red", "value": 5.427, "place": [16, 1]},
+        {"name": "Lync", "value": 7.136, "place": [20, 1]},
+        {"name": "NetRay", "value": 53.67, "place": [21, 1]},
+        {"name": "Warp10", "value": 930.531, "place": [22, 1]}
+      ],
+      "modes": [
+        {"name": "Signet (Off)", "value": 1.833, "place": [1, 2]},
+        {"name": "Signet (S2C signed)", "value": 2.135, "place": [2, 1]}
+      ]
+    },
+    {
+      "category": "CPU",
+      "scenario": "SmallEvents",
+      "metric": "CliSpanCpuMsPerSec",
+      "rows": [
+        {"name": "Packet", "value": 0.366, "place": [1, 13]},
+        {"name": "RemoteEvent", "value": 0.416, "place": [1, 13]},
+        {"name": "NetRayCompile", "value": 0.441, "place": [1, 13]},
+        {"name": "Comm", "value": 0.47, "place": [1, 13]},
+        {"name": "RbxNet", "value": 0.48, "place": [1, 13]},
+        {"name": "Courier", "value": 0.499, "place": [1, 13]},
+        {"name": "Zap", "value": 0.531, "place": [1, 13]},
+        {"name": "BlinkBlox", "value": 0.544, "place": [1, 13]},
+        {"name": "ByteNet", "value": 0.569, "place": [1, 13]},
+        {"name": "Blink", "value": 0.586, "place": [1, 13]},
+        {"name": "QuickNet", "value": 0.617, "place": [1, 13]},
+        {"name": "ByteNetMax", "value": 0.647, "place": [1, 13]},
+        {"name": "Lync", "value": 0.77, "place": [1, 13]},
+        {"name": "BitNet", "value": 0.736, "place": [2, 1]},
+        {"name": "BridgeNet2", "value": 0.811, "place": [3, 1]},
+        {"name": "Jolt", "value": 0.865, "place": [7, 2]},
+        {"name": "Red", "value": 0.869, "place": [7, 2]},
+        {"name": "Warp10", "value": 1.216, "place": [13, 1]},
+        {"name": "Satset", "value": 1.231, "place": [14, 1]},
+        {"name": "Signet", "value": 1.256, "place": [17, 1]},
+        {"name": "NetRay", "value": 2.119, "place": [21, 2]},
+        {"name": "Remo", "value": 2.183, "place": [21, 2]}
+      ],
+      "modes": [
+        {"name": "Signet (Off)", "value": 0.954, "place": [8, 1]},
+        {"name": "Signet (S2C signed)", "value": 1.185, "place": [14, 2]}
+      ]
+    },
+    {
+      "category": "Latency",
+      "scenario": "EntitiesMoving20",
+      "metric": "LatP50Ms",
+      "rows": [
+        {"name": "Zap", "value": 9.337, "place": [1, 20]},
+        {"name": "BlinkBlox", "value": 9.469, "place": [1, 20]},
+        {"name": "Signet", "value": 9.702, "place": [1, 20]},
+        {"name": "Packet", "value": 9.79, "place": [1, 20]},
+        {"name": "ByteNet", "value": 9.805, "place": [1, 20]},
+        {"name": "ByteNetMax", "value": 9.812, "place": [1, 20]},
+        {"name": "RemoteEvent", "value": 9.831, "place": [1, 20]},
+        {"name": "RbxNet", "value": 9.838, "place": [1, 20]},
+        {"name": "QuickNet", "value": 9.858, "place": [1, 20]},
+        {"name": "BitNet", "value": 9.909, "place": [1, 20]},
+        {"name": "Comm", "value": 9.934, "place": [1, 20]},
+        {"name": "Courier", "value": 9.941, "place": [1, 20]},
+        {"name": "Blink", "value": 9.988, "place": [1, 20]},
+        {"name": "Satset", "value": 10.113, "place": [1, 20]},
+        {"name": "Remo", "value": 10.117, "place": [1, 20]},
+        {"name": "NetRayCompile", "value": 10.125, "place": [1, 20]},
+        {"name": "Lync", "value": 10.14, "place": [1, 20]},
+        {"name": "Red", "value": 11.619, "place": [1, 20]},
+        {"name": "Jolt", "value": 11.776, "place": [1, 20]},
+        {"name": "BridgeNet2", "value": 12.127, "place": [1, 20]},
+        {"name": "NetRay", "value": 81.328, "place": [21, 1]},
+        {"name": "Warp10", "value": 149.255, "place": [22, 1]}
+      ],
+      "modes": [
+        {"name": "Signet (Off)", "value": 9.795, "place": [1, 20]},
+        {"name": "Signet (S2C signed)", "value": 10.342, "place": [1, 20]}
+      ]
+    },
+    {
+      "category": "Latency",
+      "scenario": "SmallEventsStress",
+      "metric": "LatP99Ms",
+      "rows": [
+        {"name": "NetRayCompile", "value": 19.598, "place": [1, 14]},
+        {"name": "Courier", "value": 19.627, "place": [1, 14]},
+        {"name": "Lync", "value": 19.767, "place": [1, 14]},
+        {"name": "Satset", "value": 19.889, "place": [1, 14]},
+        {"name": "QuickNet", "value": 19.913, "place": [1, 14]},
+        {"name": "BitNet", "value": 19.965, "place": [1, 14]},
+        {"name": "ByteNet", "value": 20.021, "place": [1, 14]},
+        {"name": "ByteNetMax", "value": 20.059, "place": [1, 14]},
+        {"name": "Zap", "value": 20.238, "place": [1, 14]},
+        {"name": "Jolt", "value": 20.34, "place": [1, 14]},
+        {"name": "Blink", "value": 20.497, "place": [1, 14]},
+        {"name": "Red", "value": 20.538, "place": [1, 14]},
+        {"name": "BridgeNet2", "value": 21.299, "place": [1, 14]},
+        {"name": "Signet", "value": 23.232, "place": [1, 14]},
+        {"name": "Packet", "value": 29.273, "place": [13, 1]},
+        {"name": "BlinkBlox", "value": 30.476, "place": [14, 1]},
+        {"name": "Warp10", "value": 731.278, "place": [17, 5]},
+        {"name": "RbxNet", "value": 732.245, "place": [17, 5]},
+        {"name": "RemoteEvent", "value": 736.341, "place": [17, 5]},
+        {"name": "Comm", "value": 737.416, "place": [17, 5]},
+        {"name": "NetRay", "value": 737.909, "place": [17, 5]},
+        {"name": "Remo", "value": 740.158, "place": [18, 1]}
+      ],
+      "modes": [
+        {"name": "Signet (Off)", "value": 22.928, "place": [1, 14]},
+        {"name": "Signet (S2C signed)", "value": 24.106, "place": [1, 14]}
+      ]
+    },
+    {
+      "category": "StateSync",
+      "scenario": "StateCrowd",
+      "metric": "StateCrowdKBps",
+      "rows": [
+        {"name": "QuickNet", "value": 73.647, "place": [1, 2]},
+        {"name": "BlinkBlox", "value": 74.108, "place": [1, 2]},
+        {"name": "Signet", "value": 75.54, "place": [3, 1]},
+        {"name": "Packet", "value": 78.365, "place": [4, 1]},
+        {"name": "Jolt", "value": 79.243, "place": [5, 1]},
+        {"name": "ByteNetMax", "value": 82.738, "place": [6, 4]},
+        {"name": "Courier", "value": 82.774, "place": [6, 4]},
+        {"name": "ByteNet", "value": 82.826, "place": [6, 4]},
+        {"name": "NetRayCompile", "value": 83.002, "place": [6, 4]},
+        {"name": "Lync", "value": 86.981, "place": [10, 2]},
+        {"name": "Blink", "value": 87.382, "place": [10, 2]},
+        {"name": "BitNet", "value": 90.282, "place": [12, 1]},
+        {"name": "Zap", "value": 97.869, "place": [13, 1]},
+        {"name": "Satset", "value": 179.388, "place": [14, 1]},
+        {"name": "Warp10", "value": 227.469, "place": [15, 1]},
+        {"name": "Remo", "value": 242.887, "place": [16, 1]},
+        {"name": "Comm", "value": 244.925, "place": [17, 1]},
+        {"name": "RemoteEvent", "value": 246.06, "place": [18, 1]},
+        {"name": "RbxNet", "value": 256.5, "place": [19, 2]},
+        {"name": "BridgeNet2", "value": 256.79, "place": [19, 2]},
+        {"name": "Red", "value": 279.736, "place": [21, 1]},
+        {"name": "NetRay", "value": 437.385, "place": [22, 1]}
+      ],
+      "modes": [
+        {"name": "Signet (Off)", "value": 74.553, "place": [2, 1]},
+        {"name": "Signet (S2C signed)", "value": 75.369, "place": [3, 1]}
+      ]
+    },
+    {
+      "category": "StateSync",
+      "scenario": "StateCrowd",
+      "metric": "StateSrvCpuMsPerSec",
+      "rows": [
+        {"name": "Courier", "value": 2.101, "place": [1, 1]},
+        {"name": "QuickNet", "value": 2.808, "place": [2, 2]},
+        {"name": "Blink", "value": 3.085, "place": [2, 2]},
+        {"name": "NetRayCompile", "value": 3.769, "place": [4, 3]},
+        {"name": "ByteNetMax", "value": 4.057, "place": [4, 3]},
+        {"name": "BitNet", "value": 4.277, "place": [4, 3]},
+        {"name": "ByteNet", "value": 4.349, "place": [5, 2]},
+        {"name": "Signet", "value": 4.396, "place": [5, 2]},
+        {"name": "Jolt", "value": 4.716, "place": [6, 1]},
+        {"name": "Packet", "value": 4.758, "place": [8, 1]},
+        {"name": "RbxNet", "value": 6.089, "place": [11, 2]},
+        {"name": "Zap", "value": 6.531, "place": [11, 2]},
+        {"name": "BridgeNet2", "value": 6.985, "place": [12, 1]},
+        {"name": "RemoteEvent", "value": 8.966, "place": [14, 1]},
+        {"name": "Comm", "value": 9.912, "place": [15, 1]},
+        {"name": "Remo", "value": 11.683, "place": [16, 1]},
+        {"name": "Red", "value": 14.303, "place": [17, 1]},
+        {"name": "Lync", "value": 15.899, "place": [18, 3]},
+        {"name": "BlinkBlox", "value": 17.28, "place": [18, 3]},
+        {"name": "Satset", "value": 18.203, "place": [18, 3]},
+        {"name": "Warp10", "value": 48.892, "place": [21, 1]},
+        {"name": "NetRay", "value": 87.791, "place": [22, 1]}
+      ],
+      "modes": [
+        {"name": "Signet (Off)", "value": 4.571, "place": [4, 4]},
+        {"name": "Signet (S2C signed)", "value": 5.348, "place": [7, 2]}
+      ]
+    }
+  ],
+  "attacks": [
+    {
+      "id": "CraftedValues",
+      "cutOff": [],
+      "rows": [
+        {"name": "BitNet", "invalid": 2, "errors": 0},
+        {"name": "Blink", "invalid": 1, "errors": 1},
+        {"name": "BlinkBlox", "invalid": 0, "errors": 0},
+        {"name": "BridgeNet2", "invalid": 0, "errors": 0},
+        {"name": "ByteNet", "invalid": 2, "errors": 2},
+        {"name": "ByteNetMax", "invalid": 1, "errors": 0},
+        {"name": "Comm", "invalid": 0, "errors": 0},
+        {"name": "Courier", "invalid": 0, "errors": 0},
+        {"name": "Jolt", "invalid": 0, "errors": 0},
+        {"name": "Lync", "invalid": 1, "errors": 0},
+        {"name": "NetRay", "invalid": 0, "errors": 0},
+        {"name": "NetRayCompile", "invalid": 0, "errors": 0},
+        {"name": "Packet", "invalid": 5, "errors": 0},
+        {"name": "QuickNet", "invalid": 1, "errors": 0},
+        {"name": "RbxNet", "invalid": 0, "errors": 0},
+        {"name": "Red", "invalid": 0, "errors": 0},
+        {"name": "Remo", "invalid": 0, "errors": 30},
+        {"name": "RemoteEvent", "invalid": 0, "errors": 0},
+        {"name": "Satset", "invalid": 2, "errors": 0},
+        {"name": "Signet", "invalid": 0, "errors": 0},
+        {"name": "Warp10", "invalid": 0, "errors": 1},
+        {"name": "Zap", "invalid": 0, "errors": 15}
+      ],
+      "modes": [
+        {"name": "Signet (Off)", "invalid": 0, "errors": 0},
+        {"name": "Signet (S2C signed)", "invalid": 0, "errors": 0}
+      ]
+    },
+    {
+      "id": "RemoteSpyRefire",
+      "cutOff": ["ByteNetMax"],
+      "rows": [
+        {"name": "BitNet", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0, "copies": 1000, "raw": 1000, "own": 1000, "place": [3, 19]},
+        {"name": "Blink", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0, "copies": 1000, "raw": 1000, "own": 1000, "place": [3, 19]},
+        {"name": "BlinkBlox", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0, "copies": 1000, "raw": 1000, "own": 1000, "place": [3, 19]},
+        {"name": "BridgeNet2", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0, "copies": 1000, "raw": 1000, "own": 1000, "place": [3, 19]},
+        {"name": "ByteNet", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0, "copies": 1000, "raw": 1000, "own": 1000, "place": [3, 19]},
+        {"name": "Comm", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0, "copies": 1000, "raw": 1000, "own": 1000, "place": [3, 19]},
+        {"name": "Courier", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0, "copies": 1000, "raw": 1000, "own": 1000, "place": [3, 19]},
+        {"name": "Jolt", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0, "copies": 1000, "raw": 1000, "own": 1000, "place": [3, 19]},
+        {"name": "Lync", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0, "copies": 1000, "raw": 1000, "own": 1000, "place": [3, 19]},
+        {"name": "NetRay", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0, "copies": 1000, "raw": 1000, "own": 209, "place": [3, 19]},
+        {"name": "NetRayCompile", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0, "copies": 1000, "raw": 1000, "own": 1000, "place": [3, 19]},
+        {"name": "Packet", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0, "copies": 1000, "raw": 603, "own": 1000, "place": [3, 19]},
+        {"name": "QuickNet", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0, "copies": 119, "raw": 119, "own": 110, "place": [1, 1]},
+        {"name": "RbxNet", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0, "copies": 1000, "raw": 1000, "own": 1000, "place": [3, 19]},
+        {"name": "Red", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0, "copies": 1000, "raw": 1000, "own": 1000, "place": [3, 19]},
+        {"name": "Remo", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0, "copies": 1000, "raw": 1000, "own": 1000, "place": [3, 19]},
+        {"name": "RemoteEvent", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0, "copies": 1000, "raw": 1000, "own": 1000, "place": [3, 19]},
+        {"name": "Satset", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0, "copies": 1000, "raw": 500, "own": 1000, "place": [3, 19]},
+        {"name": "Signet", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0, "copies": 170, "raw": 0, "own": 170, "place": [2, 1]},
+        {"name": "Warp10", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0, "copies": 1000, "raw": 1000, "own": 388, "place": [3, 19]},
+        {"name": "Zap", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0, "copies": 1000, "raw": 1000, "own": 1000, "place": [3, 19]}
+      ],
+      "modes": [
+        {"name": "Signet (Off)", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0, "copies": 557, "raw": 557, "own": 174, "place": [2, 1]},
+        {"name": "Signet (S2C signed)", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0, "copies": 170, "raw": 0, "own": 170, "place": [2, 1]}
+      ]
+    },
+    {
+      "id": "MalformedCalls",
+      "cutOff": ["ByteNetMax"],
+      "rows": [
+        {"name": "BitNet", "invalid": 1, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Blink", "invalid": 1, "errors": 1573, "stallMs": 0, "heapMB": 0},
+        {"name": "BlinkBlox", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "BridgeNet2", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "ByteNet", "invalid": 3, "errors": 604, "stallMs": 0, "heapMB": 0},
+        {"name": "Comm", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Courier", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Jolt", "invalid": 0, "errors": 50, "stallMs": 0, "heapMB": 0},
+        {"name": "Lync", "invalid": 6, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "NetRay", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "NetRayCompile", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Packet", "invalid": 3, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "QuickNet", "invalid": 2, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "RbxNet", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Red", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Remo", "invalid": 0, "errors": 1834, "stallMs": 0, "heapMB": 0},
+        {"name": "RemoteEvent", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Satset", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Signet", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Warp10", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Zap", "invalid": 0, "errors": 1588, "stallMs": 0, "heapMB": 0}
+      ],
+      "modes": [
+        {"name": "Signet (Off)", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Signet (S2C signed)", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0}
+      ]
+    },
+    {
+      "id": "OversizedCalls",
+      "cutOff": ["ByteNetMax"],
+      "rows": [
+        {"name": "BitNet", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Blink", "invalid": 0, "errors": 20, "stallMs": 0, "heapMB": 0},
+        {"name": "BlinkBlox", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "BridgeNet2", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "ByteNet", "invalid": 0, "errors": 7, "stallMs": 0, "heapMB": 0},
+        {"name": "Comm", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Courier", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Jolt", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Lync", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "NetRay", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "NetRayCompile", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Packet", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "QuickNet", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "RbxNet", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Red", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Remo", "invalid": 0, "errors": 20, "stallMs": 0, "heapMB": 0},
+        {"name": "RemoteEvent", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Satset", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Signet", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Warp10", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Zap", "invalid": 0, "errors": 20, "stallMs": 0, "heapMB": 0}
+      ],
+      "modes": [
+        {"name": "Signet (Off)", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Signet (S2C signed)", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0}
+      ]
+    },
+    {
+      "id": "NestedBombs",
+      "cutOff": ["ByteNetMax"],
+      "rows": [
+        {"name": "BitNet", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Blink", "invalid": 0, "errors": 21, "stallMs": 0, "heapMB": 0},
+        {"name": "BlinkBlox", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "BridgeNet2", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "ByteNet", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Comm", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Courier", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Jolt", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Lync", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "NetRay", "invalid": 0, "errors": 6, "stallMs": 19892, "heapMB": 0},
+        {"name": "NetRayCompile", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Packet", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "QuickNet", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "RbxNet", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Red", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Remo", "invalid": 0, "errors": 21, "stallMs": 0, "heapMB": 0},
+        {"name": "RemoteEvent", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Satset", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Signet", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Warp10", "invalid": 0, "errors": 9, "stallMs": 0, "heapMB": 0},
+        {"name": "Zap", "invalid": 0, "errors": 21, "stallMs": 0, "heapMB": 0}
+      ],
+      "modes": [
+        {"name": "Signet (Off)", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0},
+        {"name": "Signet (S2C signed)", "invalid": 0, "errors": 0, "stallMs": 0, "heapMB": 0}
+      ]
+    }
+  ]
+}

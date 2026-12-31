@@ -1,0 +1,26 @@
+--!strict
+-- ReplicatedStorage/Shared/LobbyPackets: lobby chat, settings and map vote (Packet 1.7).
+local Packet = require(game:GetService("ReplicatedStorage").Packet)
+
+local VoteStarted = {
+	Maps = { Packet.Characters },
+	EndsAt = Packet.NumberF64,
+	Round = Packet.NumberU16,
+}
+
+return {
+	Chat = Packet("Chat", Packet.NumberU8, Packet.String),
+	ChatMessage = Packet("ChatMessage", Packet.Instance, Packet.NumberU8, Packet.String, Packet.Color3),
+	Typing = Packet("Typing", Packet.Boolean8),
+	VoteStarted = Packet("VoteStarted", VoteStarted),
+	Vote = Packet("Vote", Packet.NumberU8),
+	Tally = Packet("Tally", { Packet.NumberU8 }),
+	Settings = Packet("Settings", {
+		Volume = Packet.NumberU8,
+		Sensitivity = Packet.NumberF32,
+		Toggles = Packet.Boolean1,
+		Crosshair = Packet.NumberU4,
+		Keybind = Packet.EnumItem,
+	}),
+	Analytics = Packet("Analytics", Packet.String, Packet.Any),
+}

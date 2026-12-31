@@ -1,0 +1,345 @@
+# Migration report: ByteNetBench
+
+Converted by `signet convert --from bytenet` from `test/Specs/Tooling/ConvertFixtures/ByteNet/BenchByteNet.luau.txt`. Work through every box before
+shipping. Signet and the old library can run side by side while you rewrite the call sites event by event.
+
+Rate-limit presets (per player, per definition): Default 60/s burst 120, Input 60/s burst 300,
+Action 10/s burst 20, Economy 2/s burst 4, Chat 2/s burst 5, Upload 1/s burst 4, Rpc 20/s burst 40.
+
+## Module
+
+- [ ] ByteNet packets go both ways; each definition's direction comes from the scanned game sources (.send( -> ToServer, .sendTo...( -> ToClient).
+- [ ] call sites: send(v) -> Fire(v); sendTo(v, player) -> Fire(player, v); sendToAll(v) -> FireAll(v); sendToList(v, players) -> FireList(players, v); sendToAllExcept(v, player) -> FireExcept(player, v); listen(function(data, player)) -> On(function(player, data)) on the server (the player comes first).
+
+## Definitions
+
+- [ ] **Bench.Entities**: array: ByteNet counts with a u16 (up to 65,535 elements); t.Array(T, 256) (Signet's default) is written out: raise it if you send more.
+- [ ] **Bench.Entities**: bytes per event (ByteNet -> Signet, worst case): 7,938 B -> 7,042 B (-896 B).
+- [ ] **Bench.Bools**: array: ByteNet counts with a u16 (up to 65,535 elements); t.Array(T, 256) (Signet's default) is written out: raise it if you send more.
+- [ ] **Bench.Bools**: bytes per event (ByteNet -> Signet, worst case): 258 B -> 34 B (-224 B).
+- [ ] **Bench.MixedDown**: string: ByteNet allows up to 65,535 B (a u16 length); t.String(256) (Signet's default) is written out: raise it if your values are longer.
+- [ ] **Bench.MixedDown**: bytes per event (ByteNet -> Signet, worst case): 1,561 B -> 1,557 B (-4 B).
+- [ ] **Bench.MixedUp**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Bench.MixedUp**: string: ByteNet allows up to 65,535 B (a u16 length); t.String(256) (Signet's default) is written out: raise it if your values are longer.
+- [ ] **Bench.MixedUp**: bytes per event (ByteNet -> Signet, worst case): 1,561 B -> 1,557 B (-4 B).
+- [ ] **Bench.Small**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Bench.Small**: bytes per event (ByteNet -> Signet, worst case): 5 B -> 5 B (same).
+- [ ] **Work.Inventory**: array: ByteNet counts with a u16 (up to 65,535 elements); t.Array(T, 256) (Signet's default) is written out: raise it if you send more.
+- [ ] **Work.Inventory**: string: ByteNet allows up to 65,535 B (a u16 length); t.String(256) (Signet's default) is written out: raise it if your values are longer.
+- [ ] **Work.Inventory**: bytes per event (ByteNet -> Signet, worst case): 67,592 B -> 67,368 B (-224 B).
+- [ ] **Work.Upload**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Work.Upload**: array: ByteNet counts with a u16 (up to 65,535 elements); t.Array(T, 256) (Signet's default) is written out: raise it if you send more.
+- [ ] **Work.Upload**: string: ByteNet allows up to 65,535 B (a u16 length); t.String(256) (Signet's default) is written out: raise it if your values are longer.
+- [ ] **Work.Upload**: bytes per event (ByteNet -> Signet, worst case): 16,136 B -> 15,656 B (-480 B).
+- [ ] **Work.Upload**: the string bound 256 became 55 so the record fits Signet's 16 KB client-to-server record.
+- [ ] **Work.Targets**: array: ByteNet counts with a u16 (up to 65,535 elements); t.Array(T, 256) (Signet's default) is written out: raise it if you send more.
+- [ ] **Work.Targets**: inst became t.AnyInstance: name the class (t.Instance.BasePart) so Signet checks IsA.
+- [ ] **Work.Targets**: bytes per event (ByteNet -> Signet, worst case): 3,572 B -> 3,317 B (-255 B).
+- [ ] **Work.Targets**: the array bound 256 became 255 so the record fits Signet's Instance ref budget (255 refs per record).
+- [ ] **Work.Hit**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Work.Hit**: inst became t.AnyInstance: name the class (t.Instance.BasePart) so Signet checks IsA.
+- [ ] **Work.Hit**: bytes per event (ByteNet -> Signet, worst case): 26 B -> 27 B (+1 B).
+- [ ] **Many.Event001**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event001**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event001**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event002**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event002**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event002**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event003**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event003**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event003**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event004**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event004**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event004**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event005**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event005**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event005**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event006**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event006**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event006**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event007**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event007**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event007**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event008**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event008**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event008**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event009**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event009**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event009**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event010**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event010**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event010**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event011**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event011**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event011**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event012**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event012**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event012**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event013**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event013**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event013**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event014**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event014**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event014**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event015**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event015**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event015**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event016**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event016**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event016**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event017**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event017**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event017**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event018**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event018**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event018**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event019**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event019**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event019**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event020**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event020**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event020**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event021**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event021**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event021**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event022**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event022**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event022**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event023**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event023**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event023**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event024**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event024**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event024**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event025**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event025**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event025**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event026**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event026**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event026**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event027**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event027**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event027**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event028**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event028**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event028**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event029**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event029**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event029**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event030**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event030**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event030**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event031**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event031**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event031**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event032**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event032**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event032**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event033**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event033**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event033**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event034**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event034**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event034**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event035**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event035**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event035**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event036**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event036**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event036**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event037**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event037**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event037**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event038**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event038**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event038**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event039**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event039**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event039**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event040**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event040**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event040**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event041**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event041**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event041**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event042**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event042**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event042**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event043**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event043**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event043**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event044**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event044**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event044**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event045**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event045**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event045**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event046**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event046**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event046**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event047**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event047**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event047**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event048**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event048**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event048**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event049**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event049**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event049**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event050**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event050**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event050**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event051**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event051**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event051**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event052**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event052**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event052**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event053**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event053**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event053**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event054**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event054**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event054**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event055**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event055**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event055**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event056**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event056**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event056**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event057**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event057**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event057**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event058**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event058**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event058**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event059**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event059**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event059**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event060**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event060**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event060**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event061**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event061**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event061**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event062**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event062**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event062**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event063**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event063**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event063**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event064**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event064**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event064**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event065**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event065**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event065**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event066**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event066**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event066**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event067**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event067**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event067**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event068**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event068**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event068**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event069**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event069**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event069**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event070**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event070**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event070**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event071**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event071**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event071**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event072**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event072**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event072**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event073**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event073**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event073**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event074**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event074**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event074**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event075**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event075**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event075**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event076**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event076**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event076**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event077**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event077**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event077**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event078**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event078**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event078**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event079**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event079**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event079**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event080**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event080**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event080**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event081**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event081**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event081**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event082**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event082**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event082**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event083**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event083**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event083**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event084**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event084**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event084**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event085**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event085**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event085**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event086**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event086**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event086**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event087**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event087**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event087**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event088**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event088**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event088**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event089**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event089**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event089**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event090**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event090**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event090**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event091**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event091**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event091**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event092**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event092**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event092**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event093**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event093**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event093**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event094**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event094**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event094**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event095**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event095**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event095**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event096**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event096**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event096**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event097**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event097**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event097**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event098**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event098**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event098**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event099**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event099**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event099**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Many.Event100**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Many.Event100**: no .send( / .sendTo...( call was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Many.Event100**: bytes per event (ByteNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **State.Crowd**: array: ByteNet counts with a u16 (up to 65,535 elements); t.Array(T, 256) (Signet's default) is written out: raise it if you send more.
+- [ ] **State.Crowd**: bytes per event (ByteNet -> Signet, worst case): 5,122 B -> 5,122 B (same).
+- [ ] **State.Records**: array: ByteNet counts with a u16 (up to 65,535 elements); t.Array(T, 256) (Signet's default) is written out: raise it if you send more.
+- [ ] **State.Records**: bytes per event (ByteNet -> Signet, worst case): 1,538 B -> 1,314 B (-224 B).

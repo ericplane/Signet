@@ -1,0 +1,175 @@
+name: Docs
+
+# Builds the Starlight site from docs/guide, CHANGELOG.md and the API doc-comments in src/,
+# checks the links of the rendered pages, and deploys the site to GitHub Pages. It also
+# runs gloss's full check: the code in the guides is type-checked against the source, and
+# the docs are compared with the types luau-lsp computes. Pull requests only build and
+# check. gloss and luau-lsp come from rokit.toml.
+#
+# The published site describes the released library, not whatever main holds. wally.toml is
+# bumped at the start of a cycle, so main can hold the guides of a version that has not
+# shipped. The gate below deploys when wally.toml matches the latest release, and skips
+# when main is ahead of it:
+#
+#   main at 0.2.0, latest release v0.1.0  -> skipped (0.2.0 docs stay unpublished)
+#   release v0.2.0 published              -> deploys, from the tag
+#   docs fix pushed to main               -> deploys (0.2.0 == v0.2.0)
+#   wally.toml bumped to 0.3.0            -> skipped again, automatically
+
+on:
+  pull_request:
+    paths:
+      - "src/**"
+      # The check and the API snapshots cover the guards and the test kit too.
+      - "guards/**"
+      - "testkit/**"
+      - "api/**"
+      - "docs/guide/**"
+      - "docgen/**"
+      - "docs-site/**"
+      - "CHANGELOG.md"
+      - "gloss.toml"
+      # gloss finds its packages through these manifests, skipping what .gitignore lists.
+      - "*.project.json"
+      - ".gitignore"
+      - "rokit.toml"
+      - "wally.toml"
+      - ".github/workflows/docs.yml"
+  release:
+    types: [published]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Deploy even if wally.toml is ahead of the latest release"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Decides whether this ref may be published. It is a job of its own so that the run
+  # summary shows the reason for a skip.
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.check.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "Pull request: build and check only."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # A release publishes itself. github.ref is the tag, so the build checks out exactly
+          # the released tree.
+          if [ "${{ github.event_name }}" = "release" ]; then
+            echo "Release event: deploying the released tag."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "${{ inputs.force }}" = "true" ]; then
+            echo "::warning::Forced deploy: publishing this ref without checking it against the latest release."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          VER="$(grep -m1 '^version' wally.toml | sed 's/.*"\(.*\)".*/\1/')"
+          # /releases/latest leaves out drafts and prereleases, and answers 404 when nothing
+          # is published yet.
+          TAG="$(gh api "repos/${{ github.repository }}/releases/latest" --jq .tag_name 2>/dev/null || echo "")"
+          LATEST="${TAG#v}"
+
+          echo "wally.toml: ${VER}"
+          echo "latest release: ${TAG:-<none>}"
+
+          # Without a known latest release, do not publish: that is the mistake this gate is
+          # here to prevent. Run it again with force once you know the ref is the right one.
+          if [ -z "$LATEST" ]; then
+            echo "::notice::No published release found, so there is nothing to match. Skipping (re-run with force to override)."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          elif [ "$VER" = "$LATEST" ]; then
+            echo "::notice::${VER} is the current release: deploying."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::wally.toml is ${VER} but the latest release is ${TAG}. Skipping: the site would document an unreleased version."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: gate
+    runs-on: ubuntu-latest
+    env:
+      # The Scribe release that docs/guide/recipes/scribe-transport.md is checked against
+      # (gloss.toml mounts ../Scribe). It is a tag, so a change to Scribe's main cannot break
+      # this check.
+      SCRIBE_REF: v2.9.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # each page's "Last updated" date is the last commit of its source
+      # Installs the tools that rokit.toml pins, gloss and luau-lsp among them.
+      - uses: CompeyDev/setup-rokit@1d9390883f7ebce19d48f5b8d006e11d387c92ab # v0.2.1
+      - name: Cache rokit tool store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.rokit
+          key: rokit-${{ runner.os }}-${{ hashFiles('rokit.toml') }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.x"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: docs-site/package-lock.json
+      - name: Install docs dependencies
+        run: npm ci --prefix docs-site
+      - name: Build site and validate links
+        run: npm run build --prefix docs-site
+      - name: Check docs, API snapshots and headings
+        run: npm run check --prefix docs-site
+      # `npm run check` runs gloss without luau-lsp. The three steps below run the full check.
+      - name: Fetch the Roblox type definitions for the pinned luau-lsp
+        run: |
+          LUAU_LSP_VER="$(python3 -c 'import tomllib; print(tomllib.load(open("rokit.toml", "rb"))["tools"]["luau-lsp"].rsplit("@", 1)[1])')"
+          mkdir -p .cache
+          curl -fsSL \
+            "https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/${LUAU_LSP_VER}/scripts/globalTypes.d.luau" \
+            -o .cache/globalTypes.d.luau
+      - name: Check out Scribe next to this checkout
+        run: git clone --depth 1 --branch "$SCRIBE_REF" https://github.com/ericplane/Scribe.git ../Scribe
+      - name: Run the full gloss check (guide examples and type probes)
+        run: gloss check --format github
+      - if: needs.gate.outputs.deploy == 'true'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: docs-site/dist
+
+  deploy:
+    needs: [gate, build]
+    if: needs.gate.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

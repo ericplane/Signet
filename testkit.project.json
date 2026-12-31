@@ -1,0 +1,7 @@
+{
+  "name": "SignetTest",
+  "emitLegacyScripts": false,
+  "tree": {
+    "$path": "testkit"
+  }
+}

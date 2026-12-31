@@ -1,0 +1,32 @@
+{
+  "name": "@rbxts/signet",
+  "version": "0.1.0",
+  "description": "Sealed, typed networking for Roblox: schema-typed events and calls, signed batched frames.",
+  "main": "src/init.luau",
+  "types": "index.d.ts",
+  "files": [
+    "src",
+    "index.d.ts",
+    "default.project.json",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ericplane/Signet.git"
+  },
+  "license": "Apache-2.0",
+  "author": "ericplane",
+  "keywords": [
+    "roblox",
+    "roblox-ts",
+    "rbxts",
+    "networking",
+    "remotes",
+    "signet"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

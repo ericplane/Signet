@@ -1,0 +1,32 @@
+---
+// Every setup of a category in numbers, below its charts. Folded away until the reader
+// asks for it.
+import { bracketed, byPlace, chartsOf, figure, placeName } from '../scripts/benchmark.mjs';
+interface Props { data: any; category: string }
+const { data, category } = Astro.props;
+const charts = chartsOf(data, category);
+const cell = (chart: any, name: string) => [...chart.rows, ...chart.modes].find((row: any) => row.name === name);
+---
+<details class="bench-all">
+    <summary>All {data.setups.length} setups in numbers</summary>
+    <div class="bench-scroll" tabindex="0" role="group" aria-label="All setups in numbers">
+        <table>
+            <thead><tr><th scope="col">Place</th><th scope="col">Setup</th><th scope="col">Mean rank</th>{charts.map((chart: any) => <th scope="col">{chart.column}</th>)}</tr></thead>
+            <tbody>
+                {byPlace(data, category).map(({ name, places, means, mode }: any) => (
+                    <tr class:list={{ 'is-signet': name === 'Signet', 'is-mode': mode }}>
+                        <td>{bracketed(placeName(places[category]), mode)}</td>
+                        <th scope="row">{name}</th>
+                        <td>{means[category].toFixed(2)}</td>
+                        {charts.map((chart: any) => {
+                            const row = cell(chart, name);
+                            return <td>{figure(row?.value)} <small>{row?.place ? bracketed(placeName(row.place), mode) : row?.unsettled ? 'did not settle' : 'not ranked'}{row?.lost && `, lost ${figure(row.lost)} %`}</small></td>;
+                        })}
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    </div>
+    <p>The mean rank decides the place. It counts all {data.signet[category].length} measurements of the category; the columns beside it are two of them.</p>
+    <slot />
+</details>

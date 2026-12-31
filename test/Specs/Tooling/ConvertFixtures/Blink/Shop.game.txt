@@ -1,0 +1,37 @@
+-- Game code that uses the Blink-generated Shop modules (scanned for handler parameter names).
+
+-- ServerScriptService/ShopServer.server.luau
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Net = require(ReplicatedStorage.Shared.Net["Shop.server"])
+local Economy = require(script.Parent.Economy)
+
+Net.Equip.On(function(player, slot, item: number?)
+	Economy.Equip(player, slot, item)
+end)
+
+Net.Drop.On(function(player, item, count)
+	Economy.Drop(player, item, count)
+end)
+
+Net.Shop.Buy.On(function(player: Player, item: number, quantity: number)
+	return Economy.Buy(player, item, quantity)
+end)
+
+Net.Shop.Sell.On(function(player, item, count)
+	return Economy.Sell(player, item, count)
+end)
+
+Net.Shop.Browse.On(function(player, rarity, cursor)
+	return Economy.Page(rarity, cursor)
+end)
+
+Net.Shop.Trade.Respond.On(function(player, from: Player, accepted: boolean)
+	Economy.Respond(player, from, accepted)
+end)
+
+-- StarterPlayerScripts/ShopClient.client.luau
+local ClientNet = require(ReplicatedStorage.Shared.Net["Shop.client"])
+
+ClientNet.Shop.Trade.Incoming.On(function(from, offer)
+	print(from, offer)
+end)

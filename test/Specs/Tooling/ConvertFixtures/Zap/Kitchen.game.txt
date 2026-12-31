@@ -1,0 +1,11 @@
+-- Game code for Kitchen.zap (camelCase casing): the converter takes Look's parameter names from this callback.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Zap = require(ReplicatedStorage.Net.Server)
+
+Zap.Look.on(function(player: Player, pitch: number, yaw: number, stance: number)
+	print(player, pitch, yaw, stance)
+end)
+
+Zap.Act.on(function(player: Player, action)
+	print(player, action)
+end)

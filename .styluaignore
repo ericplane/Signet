@@ -1,0 +1,14 @@
+# Files that StyLua must leave alone.
+
+# The `-- ERR` markers of the type fixtures belong to their lines.
+test/TypeFixtures/
+# Other people's code and generated code stay as published.
+**/vendor/
+**/generated/
+DevPackages/
+Packages/
+research/
+.cache/
+bench/results/
+# StyLua does not parse `declare` files.
+**/*.d.luau

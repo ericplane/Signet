@@ -1,0 +1,6 @@
+{
+  "name": "Cli",
+  "tree": {
+    "$path": "../../../cli/lib"
+  }
+}

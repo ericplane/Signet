@@ -1,0 +1,88 @@
+-- The bench's ByteNet 0.4.6 definitions (bench/src/Adapters/ByteNet.luau: schema, workSchema, manySchema and
+-- stateSchema, the S1-S12 payloads) as one ordinary definition module, the way a game declares its namespaces.
+-- BenchByteNet.game.txt is that adapter: the converter scans its send / sendTo calls for each packet's direction.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ByteNet = require(ReplicatedStorage.Packages.ByteNet)
+
+local MANY_EVENTS = 100
+
+local function manyName(index: number): string
+	return string.format("Event%03d", index)
+end
+
+return {
+	Bench = ByteNet.defineNamespace("BenchByteNet", function()
+		local Entity = ByteNet.struct({
+			id = ByteNet.uint16,
+			pos = ByteNet.vec3,
+			rot = ByteNet.vec3,
+			hp = ByteNet.uint8,
+			alive = ByteNet.bool,
+			crouching = ByteNet.bool,
+			sprinting = ByteNet.bool,
+			grounded = ByteNet.bool,
+		})
+		local Mixed = ByteNet.struct({
+			name = ByteNet.string,
+			title = ByteNet.optional(ByteNet.string),
+			level = ByteNet.uint16,
+			guild = ByteNet.optional(ByteNet.struct({
+				name = ByteNet.string,
+				rank = ByteNet.uint8,
+				motto = ByteNet.optional(ByteNet.string),
+			})),
+			settings = ByteNet.struct({
+				volume = ByteNet.uint8,
+				sensitivity = ByteNet.float32,
+				language = ByteNet.optional(ByteNet.string),
+			}),
+			lastMessage = ByteNet.optional(ByteNet.string),
+		})
+		local Small = ByteNet.struct({ code = ByteNet.uint8, value = ByteNet.float32 })
+		return {
+			Entities = ByteNet.definePacket({ value = ByteNet.array(Entity) }),
+			Bools = ByteNet.definePacket({ value = ByteNet.array(ByteNet.bool) }),
+			MixedDown = ByteNet.definePacket({ value = Mixed }),
+			MixedUp = ByteNet.definePacket({ value = Mixed }),
+			Small = ByteNet.definePacket({ value = Small }),
+		}
+	end),
+
+	Work = ByteNet.defineNamespace("BenchByteNetWork", function()
+		local Item = ByteNet.struct({
+			id = ByteNet.uint16,
+			count = ByteNet.uint16,
+			name = ByteNet.string,
+			rarity = ByteNet.uint8,
+			equipped = ByteNet.bool,
+		})
+		local Inventory = ByteNet.struct({ rev = ByteNet.uint16, gold = ByteNet.uint32, items = ByteNet.array(Item) })
+		local Target = ByteNet.struct({ target = ByteNet.inst, hp = ByteNet.uint8, pos = ByteNet.vec3 })
+		local Hit = ByteNet.struct({ target = ByteNet.inst, pos = ByteNet.vec3, normal = ByteNet.vec3, weapon = ByteNet.uint8 })
+		return {
+			Inventory = ByteNet.definePacket({ value = Inventory }),
+			Upload = ByteNet.definePacket({ value = Inventory }),
+			Targets = ByteNet.definePacket({ value = ByteNet.array(Target) }),
+			Hit = ByteNet.definePacket({ value = Hit }),
+		}
+	end),
+
+	Many = ByteNet.defineNamespace("BenchByteNetMany", function()
+		local packets = {}
+		for i = 1, MANY_EVENTS do
+			packets[manyName(i)] = ByteNet.definePacket({
+				value = ByteNet.struct({ a = ByteNet.uint16, b = ByteNet.float32 }),
+			})
+		end
+		return packets
+	end),
+
+	State = ByteNet.defineNamespace("BenchByteNetState", function()
+		local CrowdState = ByteNet.struct({ id = ByteNet.uint16, seq = ByteNet.uint16, pos = ByteNet.vec3, yaw = ByteNet.float32 })
+		local KeyedRecord = ByteNet.struct({ id = ByteNet.uint16, count = ByteNet.uint16, level = ByteNet.uint8, equipped = ByteNet.bool })
+		return {
+			Crowd = ByteNet.definePacket({ value = ByteNet.array(CrowdState) }),
+			Records = ByteNet.definePacket({ value = ByteNet.array(KeyedRecord) }),
+		}
+	end),
+}

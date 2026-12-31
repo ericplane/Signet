@@ -1,0 +1,185 @@
+-- Blink 0.18.9 definition for the competitor benchmark (bench/README.md): S1-S10 and S12.
+-- Regenerate: bench/tools/gen_idl.sh
+--
+-- S11's 200 events are two more files, BenchMany1.blink and BenchMany2.blink
+-- (generated/Blink/Many1 and Many2, own remote scopes). Roblox compiles a --!native
+-- module's whole native code into one block of its code allocator, so a module over
+-- that block never compiles natively, whatever else is loaded. Every generated module
+-- stays at or under 85 % of it (bench/tests/test_native_size.luau). With S11 here the
+-- generated server is over that ceiling (S1-S11 alone use 99 % of it) and runs
+-- interpreted.
+--
+-- Blink numbers events in declaration order and decodes with one if/elseif chain, so
+-- S11's events here would also stand before S12's in that chain.
+option ClientOutput = "../generated/Blink/Client.luau"
+option ServerOutput = "../generated/Blink/Server.luau"
+option TypesOutput = "../generated/Blink/Types.luau"
+option RemoteScope = "BENCH"
+option Casing = Pascal
+
+struct Entity {
+    id: u16,
+    pos: vector,
+    rot: vector<f16>,
+    hp: u8,
+    alive: boolean,
+    crouching: boolean,
+    sprinting: boolean,
+    grounded: boolean
+}
+
+struct Mixed {
+    name: string(..32),
+    title: string(..32)?,
+    level: u16,
+    guild: struct {
+        name: string(..32),
+        rank: u8,
+        motto: string(..64)?
+    }?,
+    settings: struct {
+        volume: u8,
+        sensitivity: f32,
+        language: string(..16)?
+    },
+    lastMessage: string(..128)?
+}
+
+event Entities {
+    From: Server,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: Entity[0..128]
+}
+
+-- S4: a boolean array is a byte each, of a fixed length too, and a set's flags share one, so the adapter sends the list
+-- in eights (as Packet's)
+set Bools8 = { b1, b2, b3, b4, b5, b6, b7, b8 }
+
+event Bools {
+    From: Server,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: Bools8[0..128]
+}
+
+event MixedDown {
+    From: Server,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: Mixed
+}
+
+event MixedUp {
+    From: Client,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: Mixed
+}
+
+event Small {
+    From: Client,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: (u8, f32)
+}
+
+function Echo {
+    Yield: Coroutine,
+    Data: u32,
+    Return: u32
+}
+
+-- S9 large payloads (Config.InventoryItems / UploadItems; the lists are capped at 4096 down and 1024 up)
+struct Item {
+    id: u16,
+    count: u16,
+    name: string(..16),
+    rarity: u8,
+    equipped: boolean
+}
+
+event Inventory {
+    From: Server,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: struct {
+        rev: u16,
+        gold: u32,
+        items: Item[0..4096]
+    }
+}
+
+event Upload {
+    From: Client,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: struct {
+        rev: u16,
+        gold: u32,
+        items: Item[0..1024]
+    }
+}
+
+-- S10 Instance references (any Instance class: the targets are parts and players)
+struct TargetState {
+    target: Instance,
+    hp: u8,
+    pos: vector
+}
+
+event Targets {
+    From: Server,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: TargetState[0..32]
+}
+
+event Hit {
+    From: Client,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: (Instance, vector, vector, u8)
+}
+
+-- S11 many event types: BenchMany1.blink (Event001-Event050) and BenchMany2.blink (Event051-Event100).
+
+-- S12 state sync (Shared/StateSync). Crowd: entities' newest states, Unreliable (Blink's lane for state that a newer
+-- value replaces). Blink sends every unreliable fire as its own engine call, so the adapter packs up to 40 states per
+-- fire (2 + 40 x 18 = 722 B, under the engine's 1,000 B unreliable limit) instead of one call per entity. Records /
+-- Snapshot: the keyed records' change list and the whole table for a (re)joining player, Reliable (keyed state must
+-- arrive, in order). Changes are capped at 256 records, a snapshot at 4,096.
+struct CrowdState {
+    id: u16,
+    seq: u16,
+    pos: vector,
+    yaw: f16
+}
+
+struct KeyedRecord {
+    id: u16,
+    count: u16,
+    level: u8,
+    equipped: boolean
+}
+
+event Crowd {
+    From: Server,
+    Type: Unreliable,
+    Call: SingleSync,
+    Data: CrowdState[0..40]
+}
+
+event Records {
+    From: Server,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: KeyedRecord[0..256]
+}
+
+event Snapshot {
+    From: Server,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: KeyedRecord[0..4096]
+}

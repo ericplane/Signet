@@ -1,0 +1,30 @@
+{
+  "name": "@rbxts/signet-guards",
+  "version": "0.1.0",
+  "description": "SignetGuards for roblox-ts: ready-made, lag-aware server Guards for Signet. Optional and dependency-free.",
+  "main": "src/init.luau",
+  "types": "index.d.ts",
+  "files": [
+    "src",
+    "index.d.ts",
+    "default.project.json",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ericplane/Signet.git"
+  },
+  "license": "Apache-2.0",
+  "author": "ericplane",
+  "keywords": [
+    "roblox",
+    "roblox-ts",
+    "rbxts",
+    "networking",
+    "signet",
+    "anticheat"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

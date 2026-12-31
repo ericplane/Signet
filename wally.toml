@@ -1,0 +1,19 @@
+[package]
+name = "ericplane/signet"
+description = "Sealed, typed networking for Roblox: one require, schema-typed events and calls, signed batched frames."
+version = "0.1.0"
+license = "Apache-2.0"
+authors = ["ericplane"]
+registry = "https://github.com/UpliftGames/wally-index"
+repository = "https://github.com/ericplane/Signet"
+realm = "shared"
+
+# Only the runtime package ships. SignetTest (testkit/) is a file of the GitHub release and
+# on no registry: its forge encoder must never replicate to live clients
+# (docs/guide/testing.md).
+include = ["src", "src/**", "default.project.json", "wally.toml", "LICENSE", "NOTICE", "README.md"]
+exclude = ["**"]
+
+[dev-dependencies]
+Jest = "roblox/jest@=3.21.0"
+JestGlobals = "roblox/jest-globals@=3.21.0"

@@ -1,0 +1,18 @@
+---
+// A bad connection to play with (src/scripts/signet-line.ts). Without JavaScript it
+// stays the picture that is built here.
+import { ENDS, HEIGHT, START, view, WIDTH } from '../scripts/line-view.mjs';
+const { lanes, code } = view(START);
+---
+<signet-line>
+    {lanes.map(({ delivery, lines, facts }) => <div class="lane">
+        <p><strong>{delivery}</strong><span class="lane-facts">{facts}</span></p>
+        <div class="lane-way" aria-hidden="true"><svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none"><path class="lane-ends" d={ENDS} /><g set:html={lines} /></svg><i>server</i><i>client</i></div>
+    </div>)}
+    <p class="lane-key"><span class="is-arrived">arrives</span><span class="is-late">arrives late</span><span class="is-lost">lost</span><span class="is-stale">dropped: too old</span></p>
+    <div class="line-controls">
+        <label><span>Lag <output>{START.lag} ms</output></span><input type="range" min="20" max="200" step="20" name="lag" value={START.lag} autocomplete="off" disabled /></label>
+        <label><span>Loss <output>{START.loss}%</output></span><input type="range" min="0" max="30" step="5" name="loss" value={START.loss} autocomplete="off" disabled /></label>
+    </div>
+    <div class="line-code"><pre><code>{code}</code></pre><div><button type="button" class="line-copy" aria-label="Copy the code" disabled>Copy</button><button type="button" class="line-seed" aria-label="Try another seed" disabled>New seed</button></div></div>
+</signet-line>

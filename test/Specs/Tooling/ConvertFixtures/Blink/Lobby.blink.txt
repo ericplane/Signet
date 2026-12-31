@@ -1,0 +1,120 @@
+-- Lobby networking (Blink 0.18.9): chat, typing indicators, map voting and player cards.
+option ClientOutput = "../Shared/Net/Lobby.client.luau"
+option ServerOutput = "../Shared/Net/Lobby.server.luau"
+option Casing = Camel
+option RemoteScope = "LOBBY"
+option ManualReplication = false
+
+enum Channel = { All, Team, Whisper, System }
+enum MapId = { Harbor, Foundry, Canyon, Station, Glacier }
+
+struct ChatMessage {
+    Channel: Channel,
+    Author: Instance(Player)?,
+    Text: string(1..200),
+    SentAt: DateTimeMillis,
+    Color: Color3?,
+}
+
+struct VoteOption {
+    Map: MapId,
+    Votes: u8,
+    Thumbnail: string(..64),
+}
+
+event SendChat {
+    From: Client,
+    Type: Reliable,
+    Call: SingleAsync,
+    Data: (Channel, string(1..200))
+}
+
+event Whisper {
+    From: Client,
+    Type: Reliable,
+    Call: SingleAsync,
+    Data: (Instance(Player), string(1..200))
+}
+
+event ChatReceived {
+    From: Server,
+    Type: Reliable,
+    Call: ManyAsync,
+    Data: ChatMessage
+}
+
+event ChatHistory {
+    From: Server,
+    Type: Reliable,
+    Call: SingleAsync,
+    Data: ChatMessage[..50]
+}
+
+event Typing {
+    From: Client,
+    Type: Unreliable,
+    Call: SingleSync,
+    Data: boolean
+}
+
+event TypingState {
+    From: Server,
+    Type: Unreliable,
+    Call: SingleSync,
+    Data: (Instance(Player), boolean)
+}
+
+-- free-form client settings blob, validated by the server
+event SaveSettings {
+    From: Client,
+    Type: Reliable,
+    Call: SingleAsync,
+    Data: map { [string(..24)]: unknown }
+}
+
+scope Vote {
+    event Started {
+        From: Server,
+        Type: Reliable,
+        Call: SingleAsync,
+        Data: struct {
+            Options: VoteOption[2..4],
+            EndsAt: DateTime,
+            Round: u16,
+        }
+    }
+
+    -- drained once per frame by the vote service
+    event Cast {
+        From: Client,
+        Type: Reliable,
+        Call: Polling,
+        Data: MapId
+    }
+
+    event Tally {
+        From: Server,
+        Type: Unreliable,
+        Call: SingleSync,
+        Data: map { [MapId]: u8 }
+    }
+
+    event Ended {
+        From: Server,
+        Type: Reliable,
+        Call: SingleAsync,
+        Data: (MapId, u8)
+    }
+}
+
+function GetPlayerCard {
+    Yield: Coroutine,
+    Data: Instance(Player),
+    Return: struct {
+        Level: u16(1..500),
+        Title: string(..32)?,
+        Badges: set { Veteran, Founder, Tester, Champion },
+        TeamColor: BrickColor,
+        Accent: Color3,
+    }
+}

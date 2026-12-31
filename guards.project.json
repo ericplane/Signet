@@ -1,0 +1,10 @@
+{
+  "name": "SignetGuards",
+  "emitLegacyScripts": false,
+  "globIgnorePaths": [
+    "guards/wally.toml"
+  ],
+  "tree": {
+    "$path": "guards"
+  }
+}

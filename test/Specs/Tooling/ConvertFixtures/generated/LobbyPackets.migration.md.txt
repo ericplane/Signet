@@ -1,0 +1,27 @@
+# Migration report: LobbyPackets
+
+Converted by `signet convert --from packet` from `LobbyPackets.luau`. Work through every box before
+shipping. Signet and the old library can run side by side while you rewrite the call sites event by event.
+
+Rate-limit presets (per player, per definition): Default 60/s burst 120, Input 60/s burst 300,
+Action 10/s burst 20, Economy 2/s burst 4, Chat 2/s burst 5, Upload 1/s burst 4, Rpc 20/s burst 40.
+
+## Module
+
+- [ ] Packet sends every packet reliably. Move per-frame state (positions, aim) to Delivery = "Latest" and one-shot effects to "Unreliable".
+
+## Definitions
+
+- [ ] **Chat**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **ChatMessage**: Instance became t.AnyInstance: name the class (t.Instance.BasePart) so Signet checks IsA.
+- [ ] **Typing**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Typing**: listened on both realms, so it became a Duplex; split it into ToServer + ToClient if each direction carries different data.
+- [ ] **VoteStarted**: array: Packet counts with a u16; Signet defaults to 256 elements (t.Array(T, max) to change it).
+- [ ] **VoteStarted**: Characters became t.String(255, { Compact = true }): six bits for letters, digits, spaces and underscores (Packet's set has a dot, no underscore); text with any other character arrives too, unpacked.
+- [ ] **Vote**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Tally**: array: Packet counts with a u16; Signet defaults to 256 elements (t.Array(T, max) to change it).
+- [ ] **Settings**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Settings**: Packet.EnumItem carries an EnumItem of any enum in Packet's Enums list; Signet's EnumItem codecs are per enum, so it became t.EnumItem.KeyCode: change it to the enum this field sends.
+- [ ] **Analytics**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Analytics**: Any became t.Unknown(): Signet's t.Unknown carries nil, booleans, numbers, strings, buffers, Vector3 and tables of them, not Instances or other datatypes; prefer a typed schema.
+- [ ] **Analytics**: carries t.Unknown from the client, so it sets AllowUnknown = true (the source accepted any value here too); replace it with a typed schema.

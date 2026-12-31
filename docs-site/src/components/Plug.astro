@@ -1,0 +1,24 @@
+---
+// The logo as a plug. A slanted slit already cuts its S into two hooks, and here each
+// hook moves by itself. The upper one belongs to the message, the lower one to the
+// server. Joined, they are the logo's S.
+import logo from '../../../docgen/theme/assets/logo.svg?raw';
+const part = (pattern: RegExp) => {
+    const found = logo.match(pattern)?.[1];
+    if (!found) throw new Error('docgen/theme/assets/logo.svg is not the logo that Plug.astro cuts in two.');
+    return found;
+};
+const slit = part(/<clipPath id="split">([\s\S]*?)<\/clipPath>/);
+const hooks = part(/<path d="([^"]+)"\s+fill="none"/);
+const stops = [...logo.matchAll(/<stop(?: offset="([^"]+)")? stop-color="([^"]+)"/g)].map(([, offset, color]) => [color, offset ?? '0']);
+const halves = { upper: 'M0 0H128V57.5H66L62.1 70H0Z', lower: 'M128 128V57.5H66L62.1 70H0V128Z' };
+---
+<svg class="plug" viewBox="28 19 72 90" aria-hidden="true">
+    <defs>
+        <linearGradient id="plug-light" x1="28" y1="30" x2="100" y2="98" gradientUnits="userSpaceOnUse">{stops.map(([color, offset]) => <stop stop-color={color} offset={offset} />)}</linearGradient>
+        <clipPath id="plug-slit" set:html={slit} />
+        <path id="plug-hooks" d={hooks} fill="none" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#plug-slit)" />
+        {Object.entries(halves).map(([half, cut]) => <><clipPath id={`plug-cut-${half}`}><path d={cut} /></clipPath><g id={`plug-${half}`} clip-path={`url(#plug-cut-${half})`}><use href="#plug-hooks" /></g></>)}
+    </defs>
+    {[['copy', 'upper'], ['lower', 'lower'], ['upper', 'upper']].map(([name, half]) => <g class={`plug-half is-${name}`}>{[2.4, 1.6, .8].map((depth) => <use href={`#plug-${half}`} class="plug-side" transform={`translate(0 ${depth})`} />)}<use href={`#plug-${half}`} class="plug-off" /><use href={`#plug-${half}`} class="plug-on" /></g>)}
+</svg>

@@ -1,0 +1,29 @@
+# Roblox's globals, and the few that signet-test.yml adds.
+std = "roblox+signet-test"
+
+# lune/ and cli/ use Lune's globals and string requires instead of Roblox's.
+exclude = [
+	"lune/**",
+	"cli/**",
+	"research/**",
+	"Packages/**",
+	"ServerPackages/**",
+	"DevPackages/**",
+	"node_modules/**",
+	"test-results/**",
+	"**/vendor/**",
+	"**/generated/**",
+	".cache/**",
+	"bench/results/**",
+	# These files are only type-checked. Their free names are declared in stubs.d.luau, which
+	# luau-lsp reads and selene cannot. lune/check-types covers them.
+	"test/TypeFixtures/**",
+	"**/*.d.luau",
+	# All type functions live in this module. selene parses them, but takes one that calls
+	# another for an undefined global. lune/check-types covers this file too.
+	"src/Types.luau",
+]
+
+[lints]
+# Specs shadow names freely in their describe and it callbacks.
+shadowing = "warn"

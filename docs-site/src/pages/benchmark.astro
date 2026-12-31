@@ -1,0 +1,264 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Aside } from '@astrojs/starlight/components';
+import AnchorHeading from '@astrojs/starlight/components/AnchorHeading.astro';
+import Chart from '../components/BenchmarkChart.astro';
+import Table from '../components/BenchmarkTable.astro';
+import data from '../data/benchmark.json';
+import {
+    attacksOf, bracketed, categorySentence, CATEGORIES, chartsOf, count, cutOffSentence, day, firstPlace, modeSentence, overallSentence, placeCell,
+    placeName, rangeSentence, repeatCharts, repeatSentence, securityReason, securityRows, signetOf, sureSentences, withModes, workloads,
+} from '../scripts/benchmark.mjs';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const REPOSITORY = 'https://github.com/ericplane/Signet/tree/main/bench';
+
+const setups = data.setups.length;
+const signet = signetOf(data);
+const places = [{ id: undefined, name: 'Overall', anchor: 'overall' }, ...CATEGORIES].map((category) => ({ ...category, place: category.id ? signet.places[category.id] : signet.place, first: firstPlace(data, category.id) }));
+const attacks = attacksOf(data);
+const sections = [
+    { id: 'three-modes-of-signet', text: 'Three modes of Signet' },
+    { id: 'overall', text: 'Overall' },
+    ...CATEGORIES.map(({ anchor, name }) => ({ id: anchor, text: name })),
+    { id: 'how-the-places-are-made', text: 'How the places are made' },
+    { id: 'what-the-numbers-do-not-say', text: 'What the numbers do not say' },
+    { id: 'run-it-yourself', text: 'Run it yourself' },
+];
+const headings = sections.map(({ id, text }) => ({ depth: 2, slug: id, text }));
+---
+<StarlightPage headings={headings} frontmatter={{ title: 'Benchmark', description: `How Signet compares with ${setups - 1} other ways to send network traffic on Roblox: bandwidth, CPU, latency, security and state sync.`, editUrl: false, lastUpdated: false }}>
+    <div class="bench">
+        <p>The benchmark sends the same traffic through {setups} networking setups on one live Roblox server with one player: Roblox’s plain <code>RemoteEvent</code>, Signet, and {setups - 2} other libraries. These are the results of {day(data.date)}. The security tests are a run of their own, of {data.securityDate === data.date ? 'the same day' : day(data.securityDate)}.</p>
+        <Aside type="tip" title="Measured on a live Roblox server">
+            <p>Every number on this page comes from a published game on Roblox’s own servers, with a real player connected over the internet. <strong>None of it was measured in Studio or in Lune.</strong> Both leave out or imitate parts that cost time in a real game: the real network, Roblox’s own packing of what is sent, and the server’s own processor.</p>
+        </Aside>
+        <p>{overallSentence(data)} The benchmark is open source: its code, its rules and the settings of every library are in <a href={REPOSITORY}>Signet’s repository</a>, and anyone can run it.</p>
+
+        <div class="bench-places not-content">
+            {places.map(({ id, name, anchor, place, first }) => (
+                <a class:list={['bench-row', { 'is-overall': !id, 'is-apart': id === 'StateSync' }]} href={`#${anchor}`}>
+                    <span class="bench-name">{name}{id === 'StateSync' && <small>not in the overall</small>}</span>
+                    <strong>{place ? placeName(place) : 'no place'}</strong>
+                    <span class="bench-cells" aria-hidden="true">{data.setups.map((_, index) => <i class:list={{ own: place && index + 1 === place[0], shared: place && index + 1 > place[0] && index + 1 < place[0] + place[1] }} />)}</span>
+                    <span class="bench-first"><small>First:</small> {first}</span>
+                </a>
+            ))}
+            <p>Signet’s place among the {setups}, best on the left. Paler squares are places that it shares.</p>
+        </div>
+
+        <AnchorHeading level="2" id="three-modes-of-signet">Three modes of Signet</AnchorHeading>
+        <p>One setup of each library is ranked, and Signet’s is its default mode. Its two other modes take no place from anybody. A number in brackets is the place that the mode would have if it were ranked instead of the default.</p>
+        <div class="bench-scroll not-content" tabindex="0" role="group" aria-label="Places of Signet’s three modes">
+            <table class="bench-overall">
+                <thead><tr><th scope="col">Mode</th><th scope="col"><span>Overall</span></th>{CATEGORIES.map(({ name }) => <th scope="col"><span>{name}</span></th>)}</tr></thead>
+                <tbody>
+                    {withModes([signet], data.modes).map((setup: any) => (
+                        <tr class:list={{ 'is-signet': !setup.mode, 'is-mode': setup.mode }}>
+                            <th scope="row">{setup.name}{!setup.mode && <small> default</small>}</th>
+                            <td>{placeCell(setup.place, setup.mode)}</td>
+                            {CATEGORIES.map(({ id }) => <td>{placeCell(setup.places[id], setup.mode)}</td>)}
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+        <ul class="bench-modes">
+            <li><strong>Signet</strong> signs what a player sends, so the server refuses a packet that was forged or captured and sent again. You get this mode without any setting.</li>
+            <li><strong>Signet (Off)</strong>, <code>Profile.Mode = "Off"</code>, signs nothing, so the server accepts such packets. It still checks every value against its type and keeps its limits. It is for a game that prefers the lower cost to that protection. {modeSentence(data, 'Signet (Off)')}</li>
+            <li><strong>Signet (S2C signed)</strong>, <code>Profile.ServerToClient = "Signed"</code>, also signs what the server sends to the client (S2C). It is for a game in which exploit tools must not be able to trigger a player’s own client code with fake or repeated server events. The security tests attack the server only, so they do not show this protection. {modeSentence(data, 'Signet (S2C signed)')}</li>
+        </ul>
+        <p>The guide explains <a href={`${base}security/#modes`}>the modes</a> and what each of them protects.</p>
+
+        <AnchorHeading level="2" id="overall">Overall</AnchorHeading>
+        <p>Each setup’s place in the four categories that count, and the mean of them. Setups that are too close to tell apart share a place, written with an equals sign.</p>
+        <div class="bench-scroll not-content" tabindex="0" role="group" aria-label="Overall standing">
+            <table class="bench-overall">
+                <thead><tr><th scope="col"><span>Place</span></th><th scope="col">Setup</th>{CATEGORIES.slice(0, 4).map(({ name }) => <th scope="col"><span>{name}</span></th>)}<th scope="col"><span>Mean</span></th></tr></thead>
+                <tbody>
+                    {withModes(data.setups, data.modes).map((setup: any) => (
+                        <tr class:list={{ 'is-signet': setup.name === 'Signet', 'is-mode': setup.mode }}>
+                            <td>{placeCell(setup.place, setup.mode)}</td>
+                            <th scope="row">{setup.name} <small>{setup.version}</small></th>
+                            {CATEGORIES.slice(0, 4).map(({ id }) => <td class:list={{ 'is-first': !setup.mode && setup.places[id]?.[0] === 1 }}>{placeCell(setup.places[id], setup.mode)}</td>)}
+                            <td>{setup.score === undefined ? '–' : setup.score.toFixed(2)}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+        <p class="bench-note">A shared place counts as the middle of the places that it covers.</p>
+        <p>In the charts below, a shorter bar is better. Each chart shows the first eight setups, and always <code>RemoteEvent</code> and Signet, with its two other modes as outlined bars under it. A dotted line marks where setups are left out. The tables under the charts have all {setups}, with the mean rank that decides each place.</p>
+
+        <AnchorHeading level="2" id="bandwidth">Bandwidth</AnchorHeading>
+        <p>How much traffic a library makes of the same data. Less traffic leaves more room before a player on a weak connection falls behind.</p>
+        <p>{categorySentence(data, 'Bandwidth')} {rangeSentence(data, 'Bandwidth')} In its default mode, Signet signs what a player sends, which adds 5 or 6 bytes to every batch.</p>
+        <div class="bench-pair not-content">{chartsOf(data, 'Bandwidth').map((chart: any) => <Chart {...chart} />)}</div>
+        <Table data={data} category="Bandwidth"><p>The places in bandwidth count the bytes of each message, not the KB a second. A setup that falls behind sends fewer messages, and so less a second, without sending them any smaller.</p></Table>
+
+        <AnchorHeading level="2" id="cpu">CPU</AnchorHeading>
+        <p>How much time a library takes from your game’s own scripts, on the server and on the player’s device. 1,000 ms a second would keep one processor core fully busy.</p>
+        <p>{categorySentence(data, 'CPU')} {rangeSentence(data, 'CPU')}</p>
+        <Aside type="note" title="These milliseconds belong to one server and one PC">
+            <p>Roblox decides which server a game gets. Its location, its processor and how busy it is change every figure, and another server can easily be a good deal faster or slower. The figures for the player’s device depend on the player’s PC in the same way. So compare the setups with each other, not the milliseconds with your own game or with another run.</p>
+        </Aside>
+        <div class="bench-pair not-content">{chartsOf(data, 'CPU').map((chart: any) => <Chart {...chart} />)}</div>
+        <Table data={data} category="CPU" />
+
+        <AnchorHeading level="2" id="latency">Latency</AnchorHeading>
+        <p>How long a message takes from the call that sends it to the code that receives it. Every delay includes the way through the network, which no library can shorten.</p>
+        <p>{categorySentence(data, 'Latency')} {rangeSentence(data, 'Latency')}</p>
+        <div class="bench-pair not-content">{chartsOf(data, 'Latency').map((chart: any) => <Chart {...chart} />)}</div>
+        <Table data={data} category="Latency" />
+
+        <AnchorHeading level="2" id="security">Security</AnchorHeading>
+        <p>What still reaches your game when a player attacks the server with an exploit. Every library keeps the limits that it ships with. An attack counts as stopped if nothing of it reached the game’s code and the server had no error, stall or jump in memory.</p>
+        <p>{categorySentence(data, 'Security')} {rangeSentence(data, 'Security')}</p>
+        <div class="bench-attacks not-content">
+            {attacks.map((attack) => (
+                <div class="bench-attack">
+                    <p><strong>{attack.title}</strong><span>{attack.about}</span></p>
+                    <div>
+                        <span class="bench-cells" aria-hidden="true">{Array.from({ length: attack.measured }, (_, index) => <i class:list={{ held: index < attack.stopped, own: index === (attack.signetStopped ? 0 : attack.stopped), failed: !attack.signetStopped && index === attack.stopped }} />)}</span>
+                        <span class="bench-tally">{attack.tally} <b>Signet: {attack.signet}.</b> {attack.others.join(' ')}</span>
+                    </div>
+                </div>
+            ))}
+            <p>One square for each setup that was measured: filled if it stopped the attack, blue for Signet. For the places, the recorded message and the game’s own function count as one attack.</p>
+        </div>
+        <p>{repeatSentence(data)}</p>
+        <div class="bench-pair not-content">{repeatCharts(data).map((chart: any) => <Chart {...chart} />)}</div>
+        <p>Some setups, <code>RemoteEvent</code> among them, do not check what a player sends. The benchmark adds the checks that a careful game would write by hand, so their places are also the places of those checks.</p>
+        {securityReason(data) && <p>{securityReason(data)}</p>}
+        <details class="bench-all">
+            <summary>All {setups} setups in numbers</summary>
+            <div class="bench-scroll" tabindex="0" role="group" aria-label="All setups in numbers">
+                <table>
+                    <thead><tr><th scope="col">Place</th><th scope="col">Setup</th><th scope="col">Mean rank</th><th scope="col">Attacks stopped</th><th scope="col">Recorded copies let through</th><th scope="col">Calls let through</th><th scope="col">Wrong values</th><th scope="col">Server errors</th><th scope="col">Added stall, ms</th></tr></thead>
+                    <tbody>
+                        {securityRows(data).map((row: any) => (
+                            <tr class:list={{ 'is-signet': row.name === 'Signet', 'is-mode': row.mode }}>
+                                <td>{bracketed(placeName(row.place), row.mode)}</td>
+                                <th scope="row">{row.name}</th>
+                                <td>{row.mean.toFixed(2)}</td>
+                                <td>{row.stopped} of {row.measured}</td>
+                                {[row.raw, row.own, row.invalid, row.errors, row.stallMs].map((value) => <td>{value === undefined ? '–' : count(value)}</td>)}
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+            <p>The mean rank decides the place. It is the mean of {data.attacks.length} ranks: the two ways to repeat a message share one, for the larger of their counts, and each other attack has its own.</p>
+            {cutOffSentence(data) && <p>{cutOffSentence(data)}</p>}
+        </details>
+
+        <AnchorHeading level="2" id="state-sync">State sync</AnchorHeading>
+        <p>What it costs to keep the newest state of many things on every player’s screen, such as a crowd or a table of records. This category has no part in the overall place.</p>
+        <p>{categorySentence(data, 'StateSync')} {rangeSentence(data, 'StateSync')}</p>
+        <div class="bench-pair not-content">{chartsOf(data, 'StateSync').map((chart: any) => <Chart {...chart} />)}</div>
+        <Table data={data} category="StateSync" />
+
+        <AnchorHeading level="2" id="how-the-places-are-made">How the places are made</AnchorHeading>
+        <p>Every measurement ranks the setups, and values that are too close to tell apart share a rank. The mean of these ranks gives the place in a category. Ranks of the same figure, such as CPU on the server, are averaged first, so each figure has the same weight. The mean of the places in bandwidth, CPU, latency and security, each with the same weight, gives the overall place.</p>
+        <p>The first three categories measure {data.workloads} kinds of traffic: {workloads(data)}. CPU is also measured with nothing sent. The charts show only a few of them; the places count all. A setup that loses messages ranks behind those that lose none.</p>
+
+        <AnchorHeading level="2" id="what-the-numbers-do-not-say">What the numbers do not say</AnchorHeading>
+        <ul>
+            <li><strong>This is one run</strong>, on one live server and one PC. Compare values within this page only, not with those of another run.</li>
+            <li><strong>Setups with places close together can swap in the next run.</strong> {sureSentences(data).join(' ')}</li>
+            <li><strong>There was one player.</strong> A cost that grows with the number of players does not show.</li>
+            <li><strong>The traffic is made for the test</strong>, not recorded in a game, so look first at the category that your own game needs. The limits that libraries set by default were raised for it, except in the security tests.</li>
+        </ul>
+
+        <AnchorHeading level="2" id="run-it-yourself">Run it yourself</AnchorHeading>
+        <p>The <a href={REPOSITORY}>benchmark’s README</a> explains how to build the place, run it on your own server and turn the log into a full report.</p>
+    </div>
+</StarlightPage>
+
+<style is:global>
+    .bench { --bench-other: #6d7382; --bench-empty: var(--signet-border); --bench-own: var(--signet-accent); }
+    [data-theme='light'] .bench { --bench-other: #858b98; }
+    .bench > p, .bench > ul { max-width: 74ch; }
+    .bench small { font-size: .82em; font-weight: 400; color: var(--signet-muted); }
+    .bench .bench-note { font-size: .82rem; color: var(--signet-muted); }
+    .bench .not-content p { margin: 0; }
+
+    /* Signet's place in each category, as a filled square among one for every place. */
+    .bench .bench-places { margin-block: 1.6rem 2.4rem; }
+    .bench-places > p, .bench-attacks > p { padding-top: .8rem; font-size: .74rem; line-height: 1.6; color: var(--signet-muted); }
+    .bench .bench-row { display: grid; grid-template-columns: 8.4rem 4.6rem minmax(0, 1fr) 10.5rem; align-items: center; gap: .3rem 1rem; padding: .62rem .2rem; border-top: 1px solid var(--signet-border-soft); color: var(--signet-ink); font-size: .84rem; line-height: 1.4; text-decoration: none; }
+    .bench .bench-row:hover .bench-name { color: var(--signet-accent-text); text-decoration: underline; text-underline-offset: .2em; }
+    .bench-row strong { font-weight: 620; font-variant-numeric: tabular-nums; }
+    .bench-row.is-overall { border-top: 0; font-size: 1rem; }
+    .bench-row.is-overall .bench-name { font-weight: 620; }
+    .bench-row.is-apart { border-top-color: var(--sl-color-gray-4); }
+    .bench-name small { display: block; font-size: .7rem; }
+    .bench-first { overflow-wrap: anywhere; }
+    .bench-cells { display: flex; gap: 2px; }
+    .bench-cells i { flex: 1; height: .8rem; border-radius: 2px; background: var(--bench-empty); }
+    .bench-cells .held { background: var(--bench-other); }
+    .bench-cells .own { background: var(--bench-own); }
+    .bench-cells .shared { background: color-mix(in srgb, var(--bench-own) 38%, var(--bench-empty)); }
+    .bench-cells .failed { background: none; box-shadow: inset 0 0 0 2px var(--bench-own); }
+
+    /* The charts: a table row for each setup, its bar in the last cell. */
+    .bench .bench-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 2.4rem; margin-block: 1.6rem 1.2rem; }
+    .bench .bench-chart { min-width: 0; margin: 0; }
+    .bench-chart figcaption { margin-bottom: .55rem; line-height: 1.5; }
+    .bench-chart figcaption strong { display: block; font-size: .92rem; font-weight: 620; color: var(--signet-ink); }
+    .bench-chart figcaption span { display: block; font-size: .76rem; color: var(--signet-muted); }
+    .bench .bench-chart table { display: table; width: 100%; margin: 0; table-layout: fixed; border: 0; border-collapse: collapse; border-radius: 0; font-size: .78rem; }
+    .bench .bench-chart tbody :is(td, th) { height: 1.62rem; padding: 0; border: 0; background: none; color: var(--signet-ink); font-weight: 400; line-height: 1.3; text-align: start; vertical-align: middle; }
+    .bench .bench-chart col.bench-place { width: 1.95rem; }
+    .bench .bench-chart col.bench-setup { width: 8rem; }
+    .bench .bench-chart td.bench-place { color: var(--signet-muted); font-variant-numeric: tabular-nums; }
+    .bench .bench-chart tbody .is-signet :is(th, b) { font-weight: 680; }
+    .bench .bench-chart tbody .skips :is(td, th) { border-top: 2px dotted var(--signet-border); }
+    .bench-bar { display: flex; align-items: center; gap: .45rem; }
+    .bench-bar i { flex: none; width: calc(var(--share) * (100% - 3.4rem)); min-width: 2px; height: .62rem; border-radius: 0 4px 4px 0; background: var(--bench-other); }
+    .bench-bar b { font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .is-signet .bench-bar i { background: var(--bench-own); }
+    .is-mode .bench-bar i { background: color-mix(in srgb, var(--bench-own) 22%, transparent); box-shadow: inset 0 0 0 1.5px var(--bench-own); }
+
+    /* The tables. */
+    .bench .bench-scroll { overflow-x: auto; }
+    .bench .bench-scroll table { display: table; width: 100%; margin: 0; font-size: .8rem; }
+    .bench .bench-scroll :is(th, td) { padding: .42rem .7rem; line-height: 1.5; text-align: start; vertical-align: baseline; font-variant-numeric: tabular-nums; }
+    .bench .bench-scroll td:first-child { white-space: nowrap; }
+    .bench .bench-scroll thead th { vertical-align: bottom; line-height: 1.35; }
+    .bench .bench-scroll tbody th { border-top: 1px solid var(--signet-border-soft); border-bottom: 0; background: var(--signet-surface); font-weight: 500; }
+    .bench .bench-scroll .is-signet > * { background: var(--sl-color-accent-low); color: var(--signet-ink); font-weight: 650; }
+    .bench .bench-scroll .is-signet small { color: inherit; }
+    .bench .bench-scroll .is-mode > * { background: color-mix(in srgb, var(--sl-color-accent-low) 32%, var(--signet-surface)); color: var(--signet-muted); font-weight: 400; }
+    .bench .bench-modes { margin-top: 1.2rem; }
+    .bench .bench-overall .is-first { color: var(--signet-accent-text); font-weight: 650; }
+    .bench .bench-all { margin-block: .4rem 2rem; }
+    .bench p + .bench-all { margin-top: 1.4rem; }
+    .bench .bench-all > .bench-scroll { margin-top: .8rem; }
+    .bench .bench-all > p { margin: .8rem 0 0; font-size: .8rem; color: var(--signet-muted); }
+
+    .bench .bench-attacks { margin-block: 1.6rem; }
+    .bench-attack { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: .5rem 2rem; align-items: center; padding: .75rem 0; border-top: 1px solid var(--signet-border-soft); font-size: .82rem; line-height: 1.5; }
+    .bench-attack:first-child { border-top: 0; }
+    .bench-attack p strong { display: block; font-weight: 620; color: var(--signet-ink); }
+    .bench-attack p span { color: var(--signet-muted); font-size: .76rem; }
+    .bench-tally { display: block; margin-top: .4rem; color: var(--signet-muted); font-size: .78rem; }
+    .bench-tally b { color: var(--signet-ink); font-weight: 600; }
+
+    @media (max-width: 45rem) {
+        .bench .bench-pair, .bench-attack { grid-template-columns: minmax(0, 1fr); }
+        .bench .bench-row { grid-template-columns: minmax(0, 1fr) auto; }
+        .bench-row .bench-cells { grid-column: 1 / -1; }
+        .bench-row .bench-first { grid-column: 1 / -1; font-size: .78rem; }
+        .bench-name small { display: inline; margin-left: .4rem; }
+        .bench .bench-overall thead span { writing-mode: vertical-rl; transform: rotate(180deg); }
+        .bench .bench-overall :is(th, td) { padding-inline: .42rem; }
+        .bench .bench-overall tbody small { display: block; }
+    }
+    @media (forced-colors: active) {
+        .bench-cells i, .bench-bar i { forced-color-adjust: none; background: GrayText; }
+        .bench-cells .held { background: CanvasText; }
+        .bench-cells .own, .is-signet .bench-bar i { background: Highlight; }
+        .is-mode .bench-bar i { background: Canvas; box-shadow: inset 0 0 0 2px Highlight; }
+        .bench-cells .failed { background: Canvas; box-shadow: inset 0 0 0 2px Highlight; }
+    }
+</style>

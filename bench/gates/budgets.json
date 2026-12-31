@@ -1,0 +1,212 @@
+{
+  "About": "Budgets of lune/check-perf (the perf step of lune/test-all), written by `lune run lune/check-perf -- --update`. bench/gates/README.md says when and how to update them.",
+  "Allocation": {
+    "call-1.client": {
+      "Baseline": 2890,
+      "Budget": 2898
+    },
+    "call-1.client:send": {
+      "Baseline": 2848,
+      "Budget": 2848
+    },
+    "call-1.server": {
+      "Baseline": 608,
+      "Budget": 616
+    },
+    "callargs-1.client": {
+      "Baseline": 2910,
+      "Budget": 2918
+    },
+    "callargs-1.client:send": {
+      "Baseline": 2848,
+      "Budget": 2848
+    },
+    "callargs-1.server": {
+      "Baseline": 48,
+      "Budget": 56
+    },
+    "callclient-1.client": {
+      "Baseline": 613,
+      "Budget": 621
+    },
+    "callclient-1.server": {
+      "Baseline": 2901,
+      "Budget": 2909
+    },
+    "callclient-1.server:send": {
+      "Baseline": 2864,
+      "Budget": 2864
+    },
+    "client-fire.client": {
+      "Baseline": 116,
+      "Budget": 124
+    },
+    "client-fire.client:send": {
+      "Baseline": 0,
+      "Budget": 0
+    },
+    "client-fire.server": {
+      "Baseline": 0,
+      "Budget": 8
+    },
+    "idle.client": {
+      "Baseline": 0,
+      "Budget": 8
+    },
+    "idle.server": {
+      "Baseline": 0,
+      "Budget": 8
+    },
+    "small-to-1.client": {
+      "Baseline": 0,
+      "Budget": 8
+    },
+    "small-to-1.server": {
+      "Baseline": 112,
+      "Budget": 120
+    },
+    "small-to-1.server:send": {
+      "Baseline": 0,
+      "Budget": 0
+    },
+    "small-to-10.client": {
+      "Baseline": 0,
+      "Budget": 8
+    },
+    "small-to-10.server": {
+      "Baseline": 1120,
+      "Budget": 1128
+    },
+    "small-to-10.server:send": {
+      "Baseline": 0,
+      "Budget": 0
+    },
+    "snapshot.client": {
+      "Baseline": 64096,
+      "Budget": 64104
+    },
+    "snapshot.server": {
+      "Baseline": 0,
+      "Budget": 8
+    },
+    "snapshot.server:send": {
+      "Baseline": 0,
+      "Budget": 0
+    }
+  },
+  "Measured": {
+    "Date": "2026-12-25",
+    "Lune": "Lune 0.11.2+748",
+    "OS": "windows",
+    "Rounds": 3,
+    "Source": "d58addcf9d83"
+  },
+  "Policy": {
+    "AllocationMargin": 0,
+    "AllocationSlackBytes": 8,
+    "BytesMargin": 0.05,
+    "FrameSlack": 0,
+    "SendSlackBytes": 0,
+    "TimeFactor": 6,
+    "TimeFloorMs": 150,
+    "TimeRoundMs": 50
+  },
+  "Startup": {
+    "CryptoModules": {
+      "Baseline": 15,
+      "Budget": 15
+    },
+    "FirstEventFrames": {
+      "Baseline": 4,
+      "Budget": 4
+    },
+    "HandshakeBytes": {
+      "Baseline": 247,
+      "Budget": 260
+    },
+    "ReadyFrames": {
+      "Baseline": 4,
+      "Budget": 4
+    },
+    "interp.EngineMs": {
+      "Baseline": 54.15,
+      "Ceiling": 350
+    },
+    "interp.HandshakeMs": {
+      "Baseline": 9.49,
+      "Ceiling": 200
+    },
+    "interp.RequireMs": {
+      "Baseline": 30.88,
+      "Ceiling": 200
+    },
+    "interp.TotalMs": {
+      "Baseline": 96.25,
+      "Ceiling": 600
+    },
+    "off.CryptoModules": {
+      "Baseline": 0,
+      "Budget": 0
+    },
+    "off.FirstEventFrames": {
+      "Baseline": 4,
+      "Budget": 4
+    },
+    "off.HandshakeBytes": {
+      "Baseline": 238,
+      "Budget": 250
+    },
+    "off.ReadyFrames": {
+      "Baseline": 4,
+      "Budget": 4
+    },
+    "off.interp.EngineMs": {
+      "Baseline": 45.56,
+      "Ceiling": 300
+    },
+    "off.interp.HandshakeMs": {
+      "Baseline": 0.34,
+      "Ceiling": 200
+    },
+    "off.interp.RequireMs": {
+      "Baseline": 33.14,
+      "Ceiling": 200
+    },
+    "off.interp.TotalMs": {
+      "Baseline": 79.25,
+      "Ceiling": 500
+    },
+    "off.studio.EngineMs": {
+      "Baseline": 139.73,
+      "Ceiling": 850
+    },
+    "off.studio.HandshakeMs": {
+      "Baseline": 0.37,
+      "Ceiling": 200
+    },
+    "off.studio.RequireMs": {
+      "Baseline": 39.29,
+      "Ceiling": 250
+    },
+    "off.studio.TotalMs": {
+      "Baseline": 179.59,
+      "Ceiling": 1100
+    },
+    "studio.EngineMs": {
+      "Baseline": 144.72,
+      "Ceiling": 900
+    },
+    "studio.HandshakeMs": {
+      "Baseline": 1.36,
+      "Ceiling": 200
+    },
+    "studio.RequireMs": {
+      "Baseline": 32.97,
+      "Ceiling": 200
+    },
+    "studio.TotalMs": {
+      "Baseline": 178.89,
+      "Ceiling": 1100
+    }
+  }
+}

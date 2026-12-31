@@ -1,0 +1,547 @@
+# Migration report: QuickNetBench
+
+Converted by `signet convert --from quicknet` from `test/Specs/Tooling/ConvertFixtures/QuickNet/BenchQuickNet.luau.txt`. Work through every box before
+shipping. Signet and the old library can run side by side while you rewrite the call sites event by event.
+
+Rate-limit presets (per player, per definition): Default 60/s burst 120, Input 60/s burst 300,
+Action 10/s burst 20, Economy 2/s burst 4, Chat 2/s burst 5, Upload 1/s burst 4, Rpc 20/s burst 40.
+
+## Module
+
+- [ ] the module does not return 100 registered event(s) under a string key (Event001, Event002, Event003, Event004, Event005, and 95 more), so they keep their register names at the top level: call sites that reach them another way (a list, a function) need updating.
+- [ ] QuickNet events go both ways; each definition's direction comes from the scanned game sources (OnServerEvent / FireServer -> ToServer; OnClientEvent / FireClient / FireClients / FireAllClients / FireAllExcept -> ToClient).
+- [ ] QuickNet limits each event and function to 60 sends per second per player unless SetRateLimit says otherwise: Signet's "Default" preset is 60/s (burst 120) for events, and calls take "Rpc" (20/s, burst 40): raise a call that clients invoke faster.
+- [ ] call sites: FireServer(...) -> Fire(...); FireClient(player, ...) -> Fire(player, ...); FireClients(players, ...) -> FireList(players, ...); FireAllClients(...) -> FireAll(...); FireAllExcept(player, ...) -> FireExcept(player, ...); OnServerEvent:Connect(fn) / OnClientEvent:Connect(fn) -> On(fn); InvokeServer(...) -> Invoke(...) (Try returns a result instead of raising); OnServerInvoke = fn -> Handle(fn).
+
+## Definitions
+
+- [ ] **Entities**: { T }: QuickNet counts with a u16 (up to 65,535 elements); t.Array(T, 256) (Signet's default) is written out: raise it if you send more.
+- [ ] **Entities**: bytes per event (QuickNet -> Signet, worst case): 6,402 B -> 5,506 B (-896 B).
+- [ ] **Bools**: { T }: QuickNet counts with a u16 (up to 65,535 elements); t.Array(T, 256) (Signet's default) is written out: raise it if you send more.
+- [ ] **Bools**: bytes per event (QuickNet -> Signet, worst case): 34 B -> 34 B (same).
+- [ ] **MixedDown**: bytes per event (QuickNet -> Signet, worst case): 1,549 B -> 1,551 B (+2 B).
+- [ ] **MixedUp**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **MixedUp**: bytes per event (QuickNet -> Signet, worst case): 1,549 B -> 1,551 B (+2 B).
+- [ ] **Small**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Small**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Small**: bytes per event (QuickNet -> Signet, worst case): 5 B -> 5 B (same).
+- [ ] **Echo**: client-reachable: confirm RateLimit "Rpc" and add a Guard or server authority.
+- [ ] **Echo**: bytes per call (QuickNet -> Signet, worst case): request 4 B -> 4 B (same), response 4 B -> 4 B (same).
+- [ ] **Inventory**: { T }: QuickNet counts with a u16 (up to 65,535 elements); t.Array(T, 256) (Signet's default) is written out: raise it if you send more.
+- [ ] **Inventory**: bytes per event (QuickNet -> Signet, worst case): 67,080 B -> 67,112 B (+32 B).
+- [ ] **Upload**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Upload**: { T }: QuickNet counts with a u16 (up to 65,535 elements); t.Array(T, 256) (Signet's default) is written out: raise it if you send more.
+- [ ] **Upload**: bytes per event (QuickNet -> Signet, worst case): 16,252 B -> 16,259 B (+7 B).
+- [ ] **Upload**: the array bound 256 became 62 so the record fits Signet's 16 KB client-to-server record.
+- [ ] **Targets**: { T }: QuickNet counts with a u16 (up to 65,535 elements); t.Array(T, 256) (Signet's default) is written out: raise it if you send more.
+- [ ] **Targets**: Instance became t.AnyInstance: name the class (t.Instance.BasePart) so Signet checks IsA.
+- [ ] **Targets**: bytes per event (QuickNet -> Signet, worst case): 3,317 B -> 3,317 B (same).
+- [ ] **Targets**: the array bound 256 became 255 so the record fits Signet's Instance ref budget (255 refs per record).
+- [ ] **Hit**: no handler parameter names found; the arguments are called arg1, arg2, arg3, arg4. Rename them.
+- [ ] **Hit**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Hit**: Instance became t.AnyInstance: name the class (t.Instance.BasePart) so Signet checks IsA.
+- [ ] **Hit**: bytes per event (QuickNet -> Signet, worst case): 25 B -> 27 B (+2 B).
+- [ ] **Event001**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event001**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event001**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event001**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event001**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event002**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event002**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event002**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event002**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event002**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event003**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event003**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event003**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event003**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event003**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event004**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event004**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event004**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event004**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event004**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event005**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event005**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event005**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event005**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event005**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event006**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event006**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event006**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event006**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event006**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event007**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event007**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event007**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event007**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event007**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event008**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event008**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event008**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event008**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event008**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event009**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event009**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event009**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event009**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event009**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event010**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event010**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event010**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event010**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event010**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event011**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event011**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event011**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event011**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event011**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event012**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event012**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event012**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event012**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event012**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event013**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event013**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event013**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event013**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event013**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event014**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event014**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event014**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event014**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event014**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event015**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event015**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event015**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event015**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event015**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event016**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event016**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event016**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event016**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event016**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event017**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event017**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event017**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event017**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event017**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event018**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event018**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event018**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event018**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event018**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event019**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event019**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event019**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event019**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event019**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event020**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event020**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event020**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event020**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event020**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event021**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event021**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event021**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event021**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event021**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event022**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event022**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event022**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event022**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event022**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event023**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event023**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event023**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event023**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event023**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event024**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event024**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event024**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event024**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event024**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event025**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event025**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event025**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event025**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event025**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event026**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event026**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event026**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event026**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event026**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event027**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event027**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event027**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event027**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event027**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event028**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event028**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event028**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event028**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event028**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event029**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event029**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event029**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event029**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event029**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event030**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event030**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event030**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event030**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event030**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event031**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event031**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event031**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event031**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event031**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event032**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event032**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event032**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event032**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event032**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event033**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event033**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event033**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event033**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event033**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event034**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event034**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event034**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event034**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event034**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event035**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event035**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event035**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event035**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event035**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event036**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event036**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event036**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event036**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event036**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event037**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event037**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event037**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event037**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event037**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event038**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event038**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event038**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event038**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event038**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event039**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event039**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event039**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event039**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event039**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event040**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event040**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event040**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event040**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event040**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event041**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event041**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event041**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event041**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event041**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event042**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event042**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event042**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event042**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event042**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event043**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event043**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event043**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event043**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event043**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event044**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event044**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event044**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event044**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event044**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event045**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event045**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event045**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event045**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event045**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event046**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event046**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event046**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event046**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event046**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event047**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event047**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event047**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event047**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event047**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event048**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event048**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event048**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event048**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event048**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event049**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event049**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event049**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event049**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event049**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event050**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event050**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event050**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event050**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event050**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event051**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event051**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event051**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event051**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event051**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event052**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event052**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event052**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event052**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event052**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event053**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event053**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event053**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event053**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event053**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event054**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event054**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event054**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event054**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event054**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event055**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event055**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event055**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event055**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event055**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event056**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event056**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event056**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event056**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event056**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event057**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event057**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event057**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event057**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event057**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event058**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event058**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event058**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event058**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event058**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event059**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event059**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event059**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event059**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event059**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event060**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event060**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event060**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event060**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event060**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event061**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event061**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event061**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event061**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event061**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event062**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event062**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event062**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event062**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event062**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event063**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event063**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event063**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event063**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event063**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event064**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event064**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event064**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event064**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event064**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event065**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event065**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event065**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event065**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event065**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event066**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event066**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event066**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event066**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event066**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event067**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event067**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event067**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event067**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event067**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event068**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event068**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event068**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event068**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event068**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event069**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event069**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event069**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event069**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event069**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event070**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event070**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event070**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event070**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event070**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event071**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event071**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event071**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event071**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event071**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event072**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event072**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event072**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event072**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event072**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event073**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event073**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event073**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event073**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event073**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event074**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event074**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event074**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event074**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event074**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event075**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event075**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event075**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event075**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event075**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event076**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event076**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event076**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event076**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event076**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event077**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event077**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event077**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event077**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event077**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event078**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event078**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event078**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event078**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event078**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event079**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event079**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event079**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event079**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event079**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event080**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event080**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event080**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event080**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event080**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event081**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event081**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event081**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event081**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event081**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event082**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event082**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event082**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event082**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event082**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event083**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event083**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event083**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event083**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event083**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event084**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event084**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event084**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event084**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event084**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event085**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event085**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event085**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event085**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event085**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event086**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event086**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event086**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event086**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event086**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event087**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event087**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event087**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event087**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event087**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event088**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event088**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event088**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event088**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event088**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event089**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event089**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event089**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event089**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event089**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event090**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event090**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event090**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event090**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event090**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event091**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event091**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event091**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event091**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event091**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event092**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event092**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event092**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event092**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event092**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event093**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event093**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event093**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event093**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event093**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event094**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event094**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event094**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event094**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event094**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event095**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event095**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event095**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event095**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event095**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event096**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event096**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event096**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event096**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event096**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event097**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event097**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event097**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event097**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event097**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event098**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event098**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event098**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event098**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event098**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event099**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event099**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event099**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event099**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event099**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event100**: no handler parameter names found; the arguments are called arg1, arg2. Rename them.
+- [ ] **Event100**: Duplex has no tuple form, so the positional arguments became struct fields (arg1, arg2); update its call sites to pass a table.
+- [ ] **Event100**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event100**: no OnServerEvent / OnClientEvent / Fire...( use was found in the scanned sources; it became a Duplex. Pick ToServer or ToClient.
+- [ ] **Event100**: bytes per event (QuickNet -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Crowd**: { T }: QuickNet counts with a u16 (up to 65,535 elements); t.Array(T, 256) (Signet's default) is written out: raise it if you send more.
+- [ ] **Crowd**: bytes per event (QuickNet -> Signet, worst case): 4,610 B -> 4,610 B (same).
+- [ ] **Records**: { T }: QuickNet counts with a u16 (up to 65,535 elements); t.Array(T, 256) (Signet's default) is written out: raise it if you send more.
+- [ ] **Records**: bytes per event (QuickNet -> Signet, worst case): 1,538 B -> 1,314 B (-224 B).

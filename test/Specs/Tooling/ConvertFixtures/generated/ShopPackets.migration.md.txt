@@ -1,0 +1,27 @@
+# Migration report: ShopPackets
+
+Converted by `signet convert --from packet` from `ShopPackets.luau`. Work through every box before
+shipping. Signet and the old library can run side by side while you rewrite the call sites event by event.
+
+Rate-limit presets (per player, per definition): Default 60/s burst 120, Input 60/s burst 300,
+Action 10/s burst 20, Economy 2/s burst 4, Chat 2/s burst 5, Upload 1/s burst 4, Rpc 20/s burst 40.
+
+## Module
+
+- [ ] Packet sends every packet reliably. Move per-frame state (positions, aim) to Delivery = "Latest" and one-shot effects to "Unreliable".
+
+## Definitions
+
+- [ ] **Inventory**: array: Packet counts with a u16; Signet defaults to 256 elements (t.Array(T, max) to change it).
+- [ ] **Equip**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Buy**: client-reachable: confirm RateLimit "Rpc" and add a Guard or server authority.
+- [ ] **Buy**: the response had several values; it became a struct { Value1, ... }.
+- [ ] **Buy**: ResponseTimeoutValue has no equivalent: a timed-out Invoke raises in Signet; call Try and use the fallback value when it fails.
+- [ ] **Sell**: client-reachable: confirm RateLimit "Rpc" and add a Guard or server authority.
+- [ ] **Catalog**: client-reachable: confirm RateLimit "Rpc" and add a Guard or server authority.
+- [ ] **Catalog**: array: Packet counts with a u16; Signet defaults to 256 elements (t.Array(T, max) to change it).
+- [ ] **Gift**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Gift**: Instance became t.AnyInstance: name the class (t.Instance.BasePart) so Signet checks IsA.
+- [ ] **Gift**: StringLong (up to 65,535 B) became t.String(16384): client-sent records above 16 KB need RateLimit = "Upload"; raise it deliberately.
+- [ ] **Gift**: the string bound 16384 became 16358 so the record fits one reliable frame (a record with Instance refs is never fragmented).
+- [ ] **ConfirmPurchase**: CallClient has no tuple form, so the positional arguments became struct fields (item, price); update its call sites to pass a table.

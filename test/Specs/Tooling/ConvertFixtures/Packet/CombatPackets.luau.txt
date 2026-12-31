@@ -1,0 +1,35 @@
+--!strict
+-- ReplicatedStorage/Shared/CombatPackets: combat packets for an arena shooter (Packet 1.7).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Packet = require(ReplicatedStorage.Packages.Packet)
+
+local EntityState = {
+	Id = Packet.NumberU16,
+	Position = Packet.Vector3F24,
+	Yaw = Packet.NumberF16,
+	Health = Packet.NumberU8,
+	Flags = Packet.Boolean1,
+}
+
+return {
+	-- client -> server
+	Shoot = Packet("Shoot", Packet.NumberU8, Packet.Vector3F32, Packet.Vector3F24, Packet.NumberU32),
+	Hit = Packet("Hit", Packet.Instance, Packet.NumberU32, Packet.Boolean8),
+	Look = Packet("Look", Packet.NumberF16, Packet.NumberF16),
+	Reload = Packet("Reload"),
+
+	-- server -> client
+	Snapshot = Packet("Snapshot", { EntityState }),
+	Damaged = Packet("Damaged", Packet.NumberU16, Packet.NumberU8),
+	Effect = Packet("Effect", Packet.NumberU8, Packet.CFrameF24U8, Packet.Color3),
+	Killfeed = Packet("Killfeed", {
+		Killer = Packet.String,
+		Victim = Packet.String,
+		Weapon = Packet.NumberU8,
+		Headshot = Packet.Boolean8,
+	}),
+
+	-- requests
+	Respawn = Packet("Respawn", Packet.NumberU8):Response(Packet.Boolean8, Packet.CFrameF32U16),
+	ConfirmKick = Packet("ConfirmKick", Packet.String):Response(Packet.Boolean8),
+}

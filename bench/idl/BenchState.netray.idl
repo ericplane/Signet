@@ -1,0 +1,49 @@
+// NetRay Compile 0.2.1 definition for the competitor benchmark, S12 (bench/README.md): Crowd and Records.
+// Regenerate: bench/tools/gen_idl.sh
+//
+// Own schema (generated/NetRayCompile/State, own remote scope), for the reason
+// BenchRefs.netray.idl gives: these events stay out of the code and the wire of the
+// S1-S11 schemas.
+//
+// Crowd: one entity's newest state per unreliable FireAll, as NetRay Compile's examples
+// declare unreliable state (`event Position { Type: Unreliable, Data: (u16, f32, f32)
+// }`). The unreliable lane packs a frame's messages and splits them by itself into sends
+// of at most MaxUnreliableBytes on message boundaries. yaw is NetRay Compile's f16.
+//
+// Records: the keyed records' change list (FireAll) and the whole table for a
+// (re)joining player (Fire), one Reliable event. A FireAll and a Fire of different
+// events can arrive in either order, while one event's messages keep the order they
+// were sent in (its runtime model, "Queueing and Batching"), so a joiner's table and
+// the changes of its frame stay in order.
+option remote_scope = "BENCH_NETRAY_STATE";
+option Validate = Basic;
+option DecodeStruct = Table;
+option MaxUnreliableBytes = 1000;
+
+struct CrowdState {
+  id: u16,
+  seq: u16,
+  pos: vector,
+  yaw: f16,
+}
+
+struct KeyedRecord {
+  id: u16,
+  count: u16,
+  level: u8,
+  equipped: bool,
+}
+
+event Crowd {
+  From: Server,
+  Type: Unreliable,
+  Call: SingleSync,
+  Data: CrowdState,
+}
+
+event Records {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: array<KeyedRecord, 4096>,
+}

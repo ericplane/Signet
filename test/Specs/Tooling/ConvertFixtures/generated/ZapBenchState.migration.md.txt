@@ -1,0 +1,21 @@
+# Migration report: ZapBenchState
+
+Converted by `signet convert --from zap` from `bench/idl/BenchState.zap`. Work through every box before
+shipping. Signet and the old library can run side by side while you rewrite the call sites event by event.
+
+Rate-limit presets (per player, per definition): Default 60/s burst 120, Input 60/s burst 300,
+Action 10/s burst 20, Economy 2/s burst 4, Chat 2/s burst 5, Upload 1/s burst 4, Rpc 20/s burst 40.
+
+## Module
+
+- [ ] opt remote_scope = "BENCH_ZAP_STATE": Signet uses its own two remotes for every define; nothing to configure.
+- [ ] opt casing = "PascalCase": Signet's API is PascalCase (Fire, On, Invoke) whatever Zap's casing was; update call sites.
+- [ ] opt yield_type = "yield": Signet's Invoke yields and returns the value (Try returns a result); rewrite future / promise handling at the call sites.
+- [ ] opt server_output, client_output, types_output: Signet generates no network code; this define module is the only output (`signet types` writes the static types).
+- [ ] SingleSync / SingleAsync events (Crowd, Records, Snapshot) kept one callback (SetCallback replaced the previous one); Signet's On adds a listener: disconnect the old one where your code sets a new callback.
+
+## Definitions
+
+- [ ] **Crowd**: bytes per event (Zap -> Signet, worst case): 801 B -> 801 B (same).
+- [ ] **Records**: bytes per event (Zap -> Signet, worst case): 1,538 B -> 1,314 B (-224 B).
+- [ ] **Snapshot**: bytes per event (Zap -> Signet, worst case): 24,578 B -> 20,994 B (-3,584 B).

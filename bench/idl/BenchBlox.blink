@@ -1,0 +1,151 @@
+-- BlinkBlox 1.9.2 definition for the competitor benchmark, S1-S10 (bench/README.md).
+-- Same declarations as Bench.blink's S1-S10, but for the float ranges and alphabets
+-- below. BlinkBlox's inbound limits are compile-time options, so this file raises them,
+-- as Config.RelaxLimits = true does for the other libraries. Delete the six limit
+-- options and regenerate (bench/tools/gen_idl.sh) to measure BlinkBlox's shipped
+-- defaults (MaxPacketSize 8192, MaxEventsPerPacket 64, InboundBytesPerSecond 65536).
+--
+-- S11 is BenchBloxMany.blink (generated/BlinkBlox/Many, own remotes) and S12
+-- BenchBloxState.blink. With S11 here the generated server uses about 89 % of the
+-- native code ceiling of one module. Roblox compiles a --!native module's whole native
+-- code into one block of its code allocator, so a module over that block never compiles
+-- natively, whatever else is loaded. Every generated module stays at or under 85 % of
+-- it (bench/tests/test_native_size.luau).
+--
+-- Every f32 the server reads from clients (Small, Mixed's sensitivity, S11's Up events) is bounded to every finite f32,
+-- as bench/README.md asks ("Fairness rules"): BlinkBlox's ranges refuse NaN (changelog, 0.24.2), and the bytes sent are
+-- the same. A vector's range bounds its magnitude, not its components, so Hit's vectors stay bare.
+-- Mixed's name and title hold known characters (bench/README.md, "Fairness rules"), so they are alphabets, 6 bits a
+-- character behind a 2-byte length; the five characters of a language code would be no shorter.
+option ClientOutput = "../generated/BlinkBlox/Client.luau"
+option ServerOutput = "../generated/BlinkBlox/Server.luau"
+option TypesOutput = "../generated/BlinkBlox/Types.luau"
+option RemoteScope = "BENCH_BLINKBLOX"
+option RemotesFolder = "Bench_BlinkBlox"
+option Casing = Pascal
+option MaxPacketSize = 262144
+option MaxEventsPerPacket = 4096
+option InboundBytesPerSecond = 8388608
+option InboundBurst = 16777216
+option InvocationTimeout = 10
+
+struct Entity {
+    id: u16,
+    pos: vector,
+    rot: vector<f16>,
+    hp: u8,
+    alive: boolean,
+    crouching: boolean,
+    sprinting: boolean,
+    grounded: boolean
+}
+
+struct Mixed {
+    name: alphabet("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_", 0, 32),
+    title: alphabet("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz ", 0, 32)?,
+    level: u16,
+    guild: struct {
+        name: string(..32),
+        rank: u8,
+        motto: string(..64)?
+    }?,
+    settings: struct {
+        volume: u8,
+        sensitivity: f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440),
+        language: string(..16)?
+    },
+    lastMessage: string(..128)?
+}
+
+event Entities {
+    From: Server,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: Entity[..128]
+}
+
+event Bools {
+    From: Server,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: boolean[..1024]
+}
+
+event MixedDown {
+    From: Server,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: Mixed
+}
+
+event MixedUp {
+    From: Client,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: Mixed
+}
+
+event Small {
+    From: Client,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: (u8, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440))
+}
+
+function Echo {
+    Yield: Coroutine,
+    Data: u32,
+    Return: u32
+}
+
+-- S9 large payloads (Config.InventoryItems / UploadItems; the lists are capped at 4096 down and 1024 up)
+struct Item {
+    id: u16,
+    count: u16,
+    name: string(..16),
+    rarity: u8,
+    equipped: boolean
+}
+
+event Inventory {
+    From: Server,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: struct {
+        rev: u16,
+        gold: u32,
+        items: Item[..4096]
+    }
+}
+
+event Upload {
+    From: Client,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: struct {
+        rev: u16,
+        gold: u32,
+        items: Item[..1024]
+    }
+}
+
+-- S10 Instance references (any Instance class: the targets are parts and players)
+struct TargetState {
+    target: Instance,
+    hp: u8,
+    pos: vector
+}
+
+event Targets {
+    From: Server,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: TargetState[..32]
+}
+
+event Hit {
+    From: Client,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: (Instance, vector, vector, u8)
+}

@@ -1,0 +1,138 @@
+# gloss: checks the docs against the code and writes the docs site.
+#
+#   gloss check          missing, wrong and broken docs, guide examples, and the docs
+#                        against the types luau-lsp computes
+#   gloss emit           the site's pages into docs-site (npm run dev watches)
+#   gloss api --write    the API snapshots in api/, after a change to the public API
+#
+# docs-site's npm scripts run gloss: `generate`, `dev` and `build` write the pages, and
+# `check` runs `gloss check --examples names --no-probe`, the checks that need no luau-lsp,
+# then `gloss api --check`, which fails while a snapshot is out of date.
+# The files gloss reads besides this one are in docgen/gloss.
+
+[check]
+example = "typecheck"
+# Guide code that uses something the package doesn't export fails the check: a reader
+# would copy it.
+unknown-member = "deny"
+# Compare the docs with the types the probes compute ([probe] below; needs luau-lsp).
+probe = "on"
+
+# The code blocks of the guides and of the home page are type-checked in a place built
+# from the mounts below, with luau-lsp from rokit.toml and the default
+# `.cache/globalTypes.d.luau`.
+[example]
+guides = ["docs/guide/**/*.md", "docgen/gloss/home.md"]
+prelude = "docgen/gloss/prelude.luau"
+# Modules of the reader's own game the guides require, checked as `any` without a warning:
+# the CLI's generated types and two services.
+stubs = [
+    "ServerScriptService/Examples/Combat.types",
+    "ServerScriptService/Services/Combat",
+    "ServerScriptService/Services/Shop",
+]
+
+[example.mount]
+"ReplicatedStorage/Packages/Signet" = "default.project.json"
+"ReplicatedStorage/Packages/SignetGuards" = "guards.project.json"
+"ReplicatedStorage/Packages/SignetTest" = "testkit.project.json"
+# The Scribe recipe page is checked against the real Scribe source, from a checkout next
+# to this one.
+"ReplicatedStorage/Packages/Scribe" = "../Scribe/default.project.json"
+
+# Type probes (`gloss probe`, and `gloss check` with probe = "on"): the types luau-lsp gives
+# Signet's API members, in the example place above.
+[probe]
+# One definition of each kind, so each face is built by Signet's type functions.
+fixture = "docgen/gloss/probe.luau"
+prelude = [
+    'local ReplicatedStorage = game:GetService("ReplicatedStorage")',
+    "local Net = require(ReplicatedStorage.Packages.Signet)",
+    "local Bundle = require(ReplicatedStorage.Shared.ProbeFixture)",
+    # For the schemas in [probe.placeholders].
+    "local t = Net.T",
+]
+
+[probe.roots]
+# The twelve faces, each on the fixture definition that produces it.
+ServerListener = "Bundle.Server.Hit"
+ClientFirer = "Bundle.Client.Hit"
+ServerFirer = "Bundle.Server.Score"
+ClientListener = "Bundle.Client.Score"
+ServerDuplex = "Bundle.Server.Chat"
+ClientDuplex = "Bundle.Client.Chat"
+ServerResponder = "Bundle.Server.Buy"
+ClientRequester = "Bundle.Client.Buy"
+ServerRequester = "Bundle.Server.Confirm"
+ClientResponder = "Bundle.Client.Confirm"
+ServerValue = "Bundle.Server.Health"
+ClientValue = "Bundle.Client.Health"
+# The tuple faces exist only as table types; each field is probed.
+"type Net.ServerListenerArgs" = "Bundle.Server.Move"
+"type Net.ClientFirerArgs" = "Bundle.Client.Move"
+"type Net.ServerFirerArgs" = "Bundle.Server.Shout"
+"type Net.ClientListenerArgs" = "Bundle.Client.Shout"
+"type Net.ServerResponderArgs" = "Bundle.Server.Sell"
+"type Net.ClientRequesterArgs" = "Bundle.Client.Sell"
+CancelToken = "Net.CancelToken()"
+Connection = "Bundle.Server.Hit.On(function() end)"
+Group = 'Net.Group("g")'
+
+# What the faces' type parameters are on each fixture definition, for checking the docs: what a
+# sender passes (`I`, a request `QI`) and a receiver gets (`O`, `QO`, a response `RO`), from
+# the fixture's schemas. Keep these in step with docgen/gloss/probe.luau.
+[probe.placeholders]
+"Bundle.Server.Hit" = { O = "Net.Infer<typeof(t.Struct({ target = t.U16, power = t.F32 }))>" }
+"Bundle.Client.Hit" = { I = "Net.Input<typeof(t.Struct({ target = t.U16, power = t.F32 }))>" }
+"Bundle.Server.Score" = { I = "Net.Input<typeof(t.U32)>" }
+"Bundle.Client.Score" = { O = "Net.Infer<typeof(t.U32)>" }
+"Bundle.Server.Chat" = { I = "Net.Input<typeof(t.String(200))>", O = "Net.Infer<typeof(t.String(200))>" }
+"Bundle.Client.Chat" = { I = "Net.Input<typeof(t.String(200))>", O = "Net.Infer<typeof(t.String(200))>" }
+"Bundle.Server.Buy" = { QO = "Net.Infer<typeof({ item = t.U16, qty = t.Int(1, 99) })>" }
+"Bundle.Client.Buy" = { QI = "Net.Input<typeof({ item = t.U16, qty = t.Int(1, 99) })>", RO = 'Net.Infer<typeof(t.Result(t.Struct({ id = t.U16, name = t.String(32) }), t.Enum("sold-out", "poor")))>' }
+"Bundle.Server.Confirm" = { QI = "Net.Input<typeof(t.String(80))>", RO = "Net.Infer<typeof(t.Bool)>" }
+"Bundle.Server.Health" = { I = "Net.Input<typeof(t.U8)>", O = "Net.Infer<typeof(t.U8)>" }
+"Bundle.Client.Health" = { O = "Net.Infer<typeof(t.U8)>" }
+
+# The docs site (`gloss emit`).
+[docs]
+guides = "docs/guide"
+
+[output.starlight]
+dir = "docs-site/src/content/docs"
+packages = ["signet"]
+sidebar = "docs-site/src/generated/sidebar.json"
+llms = "docs-site/public/llms.txt"
+site = "https://signet.ericplane.dev"
+edit-url = "https://github.com/ericplane/Signet/edit/main/"
+source-url = "https://github.com/ericplane/Signet/blob/main/"
+last-updated = true
+clean = true
+details-class = "signet-details"
+# Written by `signet docs all`, so an edit link would point at generated text.
+no-edit = ["docs/guide/reference/"]
+index-label = "Find the right API"
+types-intro = """
+The exported shapes that the signatures on the other API pages name.
+Every one of them is reachable through the module you required, so you can annotate
+your own locals with them and get the same checking Signet uses internally. Nothing
+here is something you construct by hand unless the entry says so.
+"""
+order = [
+    "Net", "Server", "Client", "t",
+    { section = "Faces", collapsed = true, summary = "What one side of a definition can do:", classes = [
+        "ServerListener", "ClientFirer", "ServerFirer", "ClientListener", "ServerDuplex", "ClientDuplex",
+        "ServerResponder", "ClientRequester", "ServerRequester", "ClientResponder", "ServerValue", "ClientValue",
+    ] },
+    "Group", "Connection", "CancelToken", "Handle", "Ticket", "Debug",
+]
+
+[output.starlight.pages]
+# The guide's index is the /guide/ page: the site's home page is src/pages/index.astro.
+"guide.md" = "docs/guide/index.md"
+"changelog.md" = { source = "CHANGELOG.md", toc = 2 }
+# The API overview's prose; the class list under it is generated.
+"api/index.md" = { source = "docgen/gloss/api-index.md", toc = 2, edit = false }
+
+[output.starlight.copy]
+"docs-site/public/assets" = "docgen/theme/assets"

@@ -1,0 +1,53 @@
+-- Courier 0.3.2 schema for the competitor benchmark, S9, S10 and S12 (part of the bench/idl/Courier unit: see
+-- Bench.courier).
+
+-- S9 large payloads (Config.InventoryItems / UploadItems; the lists are capped at 4096 down and 1024 up)
+struct Item {
+	id: u16,
+	count: u16,
+	name: string(..16) @utf8,
+	rarity: u8,
+	equipped: bool,
+}
+
+struct InventoryState {
+	rev: u16,
+	gold: u32,
+	items: Item[..4096],
+}
+
+struct UploadState {
+	rev: u16,
+	gold: u32,
+	items: Item[..1024],
+}
+
+event Inventory from Server @sync { Value: InventoryState }
+event Upload from Client @sync { Value: UploadState }
+
+-- S10 Instance references (any Instance class: the targets are parts and players)
+struct TargetState {
+	target: Instance,
+	hp: u8,
+	pos: vector,
+}
+
+event Targets from Server @sync { List: TargetState[..32] }
+event Hit from Client @sync { Target: Instance, Position: vector @finite, Normal: vector @finite, Weapon: u8 }
+
+-- S12 state sync (Shared/StateSync). Crowd: one entity's newest state, an unreliable
+-- event (Courier's lane for state a newer value replaces; yaw in the 16-bit fixed point
+-- of S1's rot), `@batch` for one FireAllBatch of the whole crowd. Records / Snapshot:
+-- the keyed records' change list and the whole table for a (re)joining player, reliable
+-- (keyed state must arrive, in order). Changes are capped at 256 records, a snapshot at
+-- 4,096.
+struct KeyedRecord {
+	id: u16,
+	count: u16,
+	level: u8,
+	equipped: bool,
+}
+
+event Crowd from Server unreliable @sync @batch { Id: u16, Seq: u16, Pos: vector, Yaw: float(-3.1416..3.1416, 0.0001) }
+event Records from Server @sync { List: KeyedRecord[..256] }
+event Snapshot from Server @sync { List: KeyedRecord[..4096] }

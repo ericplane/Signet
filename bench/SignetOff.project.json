@@ -1,0 +1,7 @@
+{
+  "name": "SignetOff",
+  "globIgnorePaths": ["../src/Security", "../src/Security/**"],
+  "tree": {
+    "$path": "../src"
+  }
+}

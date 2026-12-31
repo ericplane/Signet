@@ -1,0 +1,49 @@
+Signet
+https://github.com/ericplane/Signet
+Copyright 2026 ericplane
+
+Signet is licensed under the Apache License, Version 2.0 (see LICENSE). Parts of it are adapted from or include
+material of other projects, listed here with their licences.
+
+----------------------------------------------------------------------------------------------------------------------
+rbx-cryptography (MIT)
+https://github.com/daily3014/rbx-cryptography, v3.1.4, commit 6147c4702726ab59c4b31ed9304dbe8bb843f05f
+
+The limb layouts in src/Security/Poly1305.luau and src/Security/X25519.luau are adapted from it.
+
+MIT License
+
+Copyright (c) 2026 daily3014
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+----------------------------------------------------------------------------------------------------------------------
+Wycheproof test vectors (Apache License, Version 2.0)
+https://github.com/C2SP/wycheproof, testvectors_v1/x25519_test.json
+
+test/Specs/Crypto/generated/Wycheproof.luau holds those vectors as a Luau table. Test data only: it is in no
+published package. The licence is the one in LICENSE.
+
+----------------------------------------------------------------------------------------------------------------------
+The benchmark (bench/)
+
+The libraries Signet is compared with are vendored under bench/vendor, each folder with its own LICENSE or NOTICE
+(bench/vendor/README.md lists sources, versions and commits), and the code other compilers generated for the
+benchmark is under bench/generated, each folder with its compiler's licence. None of it is part of a published
+Signet package.

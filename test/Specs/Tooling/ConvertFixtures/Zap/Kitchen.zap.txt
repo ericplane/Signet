@@ -1,0 +1,77 @@
+-- The Zap 0.6.29 forms the converter maps that the bench's own files do not use (ConvertZapByteNet.spec); the pinned
+-- zap compiles it without warnings. Kitchen.game.txt holds the game code the converter scans for handler names.
+opt server_output = "out/Server.luau"
+opt client_output = "out/Client.luau"
+opt casing = "camelCase"
+opt write_checks = true
+
+type Weapon = enum { Rifle, Shotgun, Sniper }
+
+type Action = enum "Kind" {
+    Move { to: vector },
+    Emote { id: u8 },
+    Idle {},
+}
+
+type Loadout = struct {
+    primary: Weapon,
+    secondary: Weapon?,
+    skins: map { [string.utf8(..16)]: u16 },
+    badges: set { u8 },
+    slots: u8(0..9)[4],
+}
+
+event Act = {
+    from: Client,
+    type: Reliable,
+    call: ManyAsync,
+    data: Action,
+}
+
+event Aim = {
+    from: Client,
+    type: Unreliable,
+    call: Polling,
+    data: (pitch: f32(-90..90), yaw: f32),
+}
+
+event Look = {
+    from: Client,
+    type: Unreliable,
+    call: ManyAsync,
+    data: (f32, f32, u8),
+}
+
+event Spawned = {
+    from: Server,
+    type: Reliable,
+    call: ManySync,
+    data: struct {
+        who: Instance.Player,
+        part: Instance.BasePart?,
+        at: CFrame,
+        grid: AlignedCFrame,
+        tint: Color3,
+        since: DateTime,
+        mass: f64(0..1000),
+    },
+}
+
+event Chat = {
+    from: Client,
+    type: Reliable,
+    call: SingleAsync,
+    data: struct {
+        text: string.utf8,
+        blob: buffer(..64),
+        tag: string.binary(..8),
+        extra: unknown,
+        history: string.binary(..32)[],
+    },
+}
+
+funct Equip = {
+    call: Async,
+    args: Loadout,
+    rets: (boolean, string.utf8(..20)?),
+}

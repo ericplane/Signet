@@ -1,0 +1,13 @@
+signet, the Signet CLI
+https://github.com/ericplane/Signet
+
+This program is Signet's CLI (cli/ and the Lune host in lune/ of the repository, packed into one file by
+lune/pack-cli.luau), licensed under the Apache License, Version 2.0 (see LICENSE). `lune build` appended it to the
+Lune executable below.
+
+----------------------------------------------------------------------------------------------------------------------
+Lune (Mozilla Public License, Version 2.0)
+https://github.com/lune-org/lune, v@LUNE
+
+The executable is Lune's release binary for this platform, unchanged. Its source code is at
+https://github.com/lune-org/lune/tree/v@LUNE and its licence at https://mozilla.org/MPL/2.0/.

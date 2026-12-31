@@ -1,0 +1,77 @@
+-- Zap 0.6.29 definition for the competitor benchmark (bench/README.md).
+-- Regenerate: bench/tools/gen_idl.sh
+opt server_output = "../generated/Zap/Server.luau"
+opt client_output = "../generated/Zap/Client.luau"
+opt types_output = "../generated/Zap/Types.luau"
+opt remote_scope = "BENCH_ZAP"
+opt casing = "PascalCase"
+opt yield_type = "yield"
+
+type Entity = struct {
+    id: u16,
+    pos: vector,
+    rot: vector,
+    hp: u8,
+    alive: boolean,
+    crouching: boolean,
+    sprinting: boolean,
+    grounded: boolean,
+}
+
+type Mixed = struct {
+    name: string.utf8(..32),
+    title: string.utf8(..32)?,
+    level: u16,
+    guild: struct {
+        name: string.utf8(..32),
+        rank: u8,
+        motto: string.utf8(..64)?,
+    }?,
+    settings: struct {
+        volume: u8,
+        sensitivity: f32,
+        language: string.utf8(..16)?,
+    },
+    lastMessage: string.utf8(..128)?,
+}
+
+event Entities = {
+    from: Server,
+    type: Reliable,
+    call: SingleSync,
+    data: Entity[..128],
+}
+
+event Bools = {
+    from: Server,
+    type: Reliable,
+    call: SingleSync,
+    data: boolean[..1024],
+}
+
+event MixedDown = {
+    from: Server,
+    type: Reliable,
+    call: SingleSync,
+    data: Mixed,
+}
+
+event MixedUp = {
+    from: Client,
+    type: Reliable,
+    call: SingleSync,
+    data: Mixed,
+}
+
+event Small = {
+    from: Client,
+    type: Reliable,
+    call: SingleSync,
+    data: (code: u8, value: f32),
+}
+
+funct Echo = {
+    call: Async,
+    args: u32,
+    rets: u32,
+}

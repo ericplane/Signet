@@ -1,0 +1,47 @@
+-- Game code that uses ShopPackets (scanned for directions and handler parameter names).
+
+-- ServerScriptService/ShopServer.server.luau
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Packets = require(ReplicatedStorage.Shared.ShopPackets)
+local Economy = require(script.Parent.Economy)
+
+Packets.Equip.OnServerEvent:Connect(function(player, slot, item)
+	Economy.Equip(player, slot, item)
+end)
+
+Packets.Buy.OnServerInvoke = function(player: Player, item: number, quantity: number)
+	return Economy.Buy(player, item, quantity)
+end
+
+Packets.Sell.OnServerInvoke = function(player, item, count)
+	return Economy.Sell(player, item, count)
+end
+
+Packets.Catalog.OnServerInvoke = function(player, page)
+	return Economy.Catalog(page)
+end
+
+Packets.Gift.OnServerEvent:Connect(function(player, recipient: Instance, stack, note: string)
+	Economy.Gift(player, recipient, stack, note)
+end)
+
+local function confirm(player: Player, item: number, price: number): boolean
+	return Packets.ConfirmPurchase:FireClient(player, item, price)
+end
+
+-- StarterPlayerScripts/ShopClient.client.luau
+Packets.Inventory.OnClientEvent:Connect(function(stacks)
+	print(stacks)
+end)
+
+Packets.Gold.OnClientEvent:Connect(function(gold)
+	print(gold)
+end)
+
+Packets.Restock.OnClientEvent:Connect(function(item, stock)
+	print(item, stock.Boolean, stock.Number)
+end)
+
+Packets.ConfirmPurchase.OnClientInvoke = function(item, price)
+	return true
+end

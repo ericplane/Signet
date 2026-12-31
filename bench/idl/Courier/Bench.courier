@@ -1,0 +1,66 @@
+-- Courier 0.3.2 schema for the competitor benchmark (bench/README.md), S1-S8 and the security suite (X1-X5 attack
+-- through Small and MixedUp). Courier compiles a folder as one schema: Bench.courier, Many.courier and Work.courier
+-- are one unit, read in file name order (a game uses one schema per runtime: Courier docs, "Project setup").
+-- Regenerate: bench/tools/gen_idl.sh (courier --runtime ReplicatedStorage.Bench.Vendor.Courier.Courier
+-- bench/idl/Courier bench/generated/Courier).
+--
+-- Types: the shape every schema library declares for the bench's payloads (bench/README.md, "Fairness rules"): u8 / u16
+-- / u32 where the shape says so, positions and the other floats f32 (`vector` is 3 x f32), booleans bit-packed, strings
+-- and lists with the shape's caps. rot is Courier's fixed-point vector: -3.1416..3.1416 in steps of 0.0001 is 16 bits
+-- per axis (62,832 steps; every euler angle of the payloads is within [-pi, pi]), the precision of the other libraries'
+-- 16-bit angles. Every event is reliable, as for every other library (the bench counts unreliable loss as loss, and
+-- S1's snapshot is far above the engine's 1,000 B unreliable limit). Every full-precision float (`f32`, `vector`) the
+-- server reads from clients is `@finite` and every `string` `@utf8`, the tightest types Courier offers for these values
+-- (bench/README.md, "Fairness rules"): Fire raises an error on a value that fails, and the server's reader refuses the
+-- frame. Fields only the server writes (Entity.pos, TargetState.pos, Crowd.Pos, S11's Down events) keep plain types.
+-- The bytes sent are the same. Every event is `@sync`: its listener runs on the thread that reads the message, as the
+-- other compilers' `SingleSync` (a function cannot be). Mixed's name and title hold known characters (the same rules),
+-- so they are `ascii`, 7 bits a character; the five characters of a language code would be no shorter.
+
+struct Entity {
+	id: u16,
+	pos: vector,
+	rot: vector(-3.1416..3.1416, 0.0001),
+	hp: u8,
+	alive: bool,
+	crouching: bool,
+	sprinting: bool,
+	grounded: bool,
+}
+
+struct Guild {
+	name: string(..32) @utf8,
+	rank: u8,
+	motto: string(..64)? @utf8,
+}
+
+struct Settings {
+	volume: u8,
+	sensitivity: f32 @finite,
+	language: string(..16)? @utf8,
+}
+
+struct Mixed {
+	name: ascii(..32),
+	title: ascii(..32)?,
+	level: u16,
+	guild: Guild?,
+	settings: Settings,
+	lastMessage: string(..128)? @utf8,
+}
+
+-- S1 / S2
+event Entities from Server @sync { List: Entity[..128] }
+
+-- S4
+event Bools from Server @sync { List: bool[..1024] }
+
+-- S5 (and S8 down)
+event MixedDown from Server @sync { Value: Mixed }
+event MixedUp from Client @sync { Value: Mixed }
+
+-- S3 / S7
+event Small from Client @sync { Code: u8, Value: f32 @finite }
+
+-- S6
+function Echo from Client { N: u32 } -> { N: u32 }

@@ -1,0 +1,169 @@
+# Migration report: ZapBenchMany2
+
+Converted by `signet convert --from zap` from `bench/idl/BenchMany2.zap`. Work through every box before
+shipping. Signet and the old library can run side by side while you rewrite the call sites event by event.
+
+Rate-limit presets (per player, per definition): Default 60/s burst 120, Input 60/s burst 300,
+Action 10/s burst 20, Economy 2/s burst 4, Chat 2/s burst 5, Upload 1/s burst 4, Rpc 20/s burst 40.
+
+## Module
+
+- [ ] opt remote_scope = "BENCH_ZAP_MANY2": Signet uses its own two remotes for every define; nothing to configure.
+- [ ] opt casing = "PascalCase": Signet's API is PascalCase (Fire, On, Invoke) whatever Zap's casing was; update call sites.
+- [ ] opt yield_type = "yield": Signet's Invoke yields and returns the value (Try returns a result); rewrite future / promise handling at the call sites.
+- [ ] opt server_output, client_output, types_output: Signet generates no network code; this define module is the only output (`signet types` writes the static types).
+- [ ] SingleSync / SingleAsync events (Event051Down, Event051Up, Event052Down, Event052Up, Event053Down, Event053Up, Event054Down, Event054Up, 92 more) kept one callback (SetCallback replaced the previous one); Signet's On adds a listener: disconnect the old one where your code sets a new callback.
+- [ ] 100 positional definitions would take 400 type-solver units as curried tuple forms (Signet's budget is 150: Luau's type checker gives up past it), so their arguments became struct fields (the same bytes): call sites pass a table, e.g. Fire(a, b) -> Fire({ a = a, b = b }), and handlers read it. Splitting the file by feature keeps the tuple forms.
+
+## Definitions
+
+- [ ] **Event051Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event051Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event051Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event052Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event052Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event052Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event053Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event053Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event053Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event054Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event054Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event054Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event055Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event055Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event055Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event056Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event056Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event056Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event057Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event057Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event057Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event058Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event058Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event058Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event059Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event059Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event059Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event060Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event060Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event060Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event061Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event061Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event061Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event062Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event062Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event062Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event063Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event063Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event063Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event064Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event064Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event064Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event065Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event065Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event065Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event066Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event066Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event066Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event067Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event067Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event067Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event068Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event068Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event068Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event069Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event069Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event069Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event070Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event070Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event070Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event071Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event071Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event071Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event072Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event072Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event072Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event073Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event073Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event073Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event074Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event074Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event074Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event075Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event075Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event075Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event076Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event076Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event076Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event077Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event077Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event077Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event078Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event078Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event078Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event079Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event079Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event079Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event080Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event080Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event080Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event081Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event081Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event081Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event082Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event082Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event082Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event083Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event083Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event083Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event084Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event084Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event084Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event085Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event085Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event085Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event086Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event086Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event086Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event087Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event087Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event087Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event088Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event088Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event088Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event089Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event089Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event089Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event090Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event090Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event090Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event091Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event091Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event091Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event092Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event092Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event092Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event093Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event093Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event093Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event094Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event094Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event094Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event095Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event095Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event095Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event096Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event096Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event096Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event097Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event097Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event097Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event098Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event098Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event098Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event099Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event099Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event099Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event100Down**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).
+- [ ] **Event100Up**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Event100Up**: bytes per event (Zap -> Signet, worst case): 6 B -> 6 B (same).

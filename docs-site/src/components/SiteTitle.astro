@@ -1,0 +1,19 @@
+---
+import manifest from '../../../wally.toml?raw';
+import ProjectSwitcher from './ProjectSwitcher.astro';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const version = manifest.match(/^version\s*=\s*"([^"]+)"/m)?.[1];
+if (!version) throw new Error('Could not read the Signet version from wally.toml.');
+// Changelog headings use ASCII slugs, so 0.1.0 is #010.
+const changelog = `${base}changelog/#${version.replace(/[^\w\s-]/g, '')}`;
+---
+<span class="signet-brand">
+    <a class="signet-brand-home" href={base} aria-label="Signet home">
+        <img src={`${base}assets/logo.svg`} width="34" height="34" alt="" />
+        <span class="signet-wordmark">Signet</span>
+    </a>
+    <ProjectSwitcher />
+    <span class="signet-brand-divider" aria-hidden="true"></span>
+    <a class="signet-brand-label" href={`${base}getting-started/`} aria-label="Browse the docs">Docs</a>
+    <a class="signet-brand-version" href={changelog} title={`What changed in ${version}`}>v{version}</a>
+</span>

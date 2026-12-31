@@ -1,0 +1,39 @@
+-- Game code that uses the Blink-generated Combat modules (scanned for handler parameter names).
+
+-- ServerScriptService/CombatServer.server.luau
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Net = require(ReplicatedStorage.Shared.Net["Combat.server"])
+local Weapons = require(script.Parent.Weapons)
+
+Net.Fire.On(function(player: Player, weapon, shot: number, origin: Vector3, direction: Vector3)
+	Weapons.Fire(player, weapon, shot, origin, direction)
+end)
+
+Net.ReportHit.On(function(player, report)
+	Weapons.ValidateHit(player, report)
+end)
+
+Net.Look.On(function(player, pitch, yaw)
+	Weapons.SetAim(player, pitch, yaw)
+end)
+
+Net.Abilities.Cast.On(function(player, ability)
+	Weapons.Cast(player, ability)
+end)
+
+-- Respawn is answered by a named function, so its parameter names are not found
+local function onRespawn(player: Player, spawnIndex: number)
+	return Weapons.Respawn(player, spawnIndex)
+end
+Net.Respawn.On(onRespawn)
+
+-- StarterPlayerScripts/CombatClient.client.luau
+local ClientNet = require(ReplicatedStorage.Shared.Net["Combat.client"])
+
+ClientNet.Damaged.On(function(entity: number, health: number, zone)
+	print(entity, health, zone)
+end)
+
+ClientNet.Muzzle.On(function(shooter, muzzle: CFrame)
+	print(shooter, muzzle)
+end)

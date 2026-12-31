@@ -1,0 +1,204 @@
+-- Courier 0.3.2 schema for the competitor benchmark, S11 (part of the bench/idl/Courier unit: see Bench.courier).
+-- Event001..Event100, each (u16, f32) both ways. Courier events have one direction, so each event is declared once
+-- per direction (EventNNNDown from the server, EventNNNUp from the client), as for Blink and Zap.
+
+event Event001Down from Server @sync { A: u16, B: f32 }
+event Event001Up from Client @sync { A: u16, B: f32 @finite }
+event Event002Down from Server @sync { A: u16, B: f32 }
+event Event002Up from Client @sync { A: u16, B: f32 @finite }
+event Event003Down from Server @sync { A: u16, B: f32 }
+event Event003Up from Client @sync { A: u16, B: f32 @finite }
+event Event004Down from Server @sync { A: u16, B: f32 }
+event Event004Up from Client @sync { A: u16, B: f32 @finite }
+event Event005Down from Server @sync { A: u16, B: f32 }
+event Event005Up from Client @sync { A: u16, B: f32 @finite }
+event Event006Down from Server @sync { A: u16, B: f32 }
+event Event006Up from Client @sync { A: u16, B: f32 @finite }
+event Event007Down from Server @sync { A: u16, B: f32 }
+event Event007Up from Client @sync { A: u16, B: f32 @finite }
+event Event008Down from Server @sync { A: u16, B: f32 }
+event Event008Up from Client @sync { A: u16, B: f32 @finite }
+event Event009Down from Server @sync { A: u16, B: f32 }
+event Event009Up from Client @sync { A: u16, B: f32 @finite }
+event Event010Down from Server @sync { A: u16, B: f32 }
+event Event010Up from Client @sync { A: u16, B: f32 @finite }
+event Event011Down from Server @sync { A: u16, B: f32 }
+event Event011Up from Client @sync { A: u16, B: f32 @finite }
+event Event012Down from Server @sync { A: u16, B: f32 }
+event Event012Up from Client @sync { A: u16, B: f32 @finite }
+event Event013Down from Server @sync { A: u16, B: f32 }
+event Event013Up from Client @sync { A: u16, B: f32 @finite }
+event Event014Down from Server @sync { A: u16, B: f32 }
+event Event014Up from Client @sync { A: u16, B: f32 @finite }
+event Event015Down from Server @sync { A: u16, B: f32 }
+event Event015Up from Client @sync { A: u16, B: f32 @finite }
+event Event016Down from Server @sync { A: u16, B: f32 }
+event Event016Up from Client @sync { A: u16, B: f32 @finite }
+event Event017Down from Server @sync { A: u16, B: f32 }
+event Event017Up from Client @sync { A: u16, B: f32 @finite }
+event Event018Down from Server @sync { A: u16, B: f32 }
+event Event018Up from Client @sync { A: u16, B: f32 @finite }
+event Event019Down from Server @sync { A: u16, B: f32 }
+event Event019Up from Client @sync { A: u16, B: f32 @finite }
+event Event020Down from Server @sync { A: u16, B: f32 }
+event Event020Up from Client @sync { A: u16, B: f32 @finite }
+event Event021Down from Server @sync { A: u16, B: f32 }
+event Event021Up from Client @sync { A: u16, B: f32 @finite }
+event Event022Down from Server @sync { A: u16, B: f32 }
+event Event022Up from Client @sync { A: u16, B: f32 @finite }
+event Event023Down from Server @sync { A: u16, B: f32 }
+event Event023Up from Client @sync { A: u16, B: f32 @finite }
+event Event024Down from Server @sync { A: u16, B: f32 }
+event Event024Up from Client @sync { A: u16, B: f32 @finite }
+event Event025Down from Server @sync { A: u16, B: f32 }
+event Event025Up from Client @sync { A: u16, B: f32 @finite }
+event Event026Down from Server @sync { A: u16, B: f32 }
+event Event026Up from Client @sync { A: u16, B: f32 @finite }
+event Event027Down from Server @sync { A: u16, B: f32 }
+event Event027Up from Client @sync { A: u16, B: f32 @finite }
+event Event028Down from Server @sync { A: u16, B: f32 }
+event Event028Up from Client @sync { A: u16, B: f32 @finite }
+event Event029Down from Server @sync { A: u16, B: f32 }
+event Event029Up from Client @sync { A: u16, B: f32 @finite }
+event Event030Down from Server @sync { A: u16, B: f32 }
+event Event030Up from Client @sync { A: u16, B: f32 @finite }
+event Event031Down from Server @sync { A: u16, B: f32 }
+event Event031Up from Client @sync { A: u16, B: f32 @finite }
+event Event032Down from Server @sync { A: u16, B: f32 }
+event Event032Up from Client @sync { A: u16, B: f32 @finite }
+event Event033Down from Server @sync { A: u16, B: f32 }
+event Event033Up from Client @sync { A: u16, B: f32 @finite }
+event Event034Down from Server @sync { A: u16, B: f32 }
+event Event034Up from Client @sync { A: u16, B: f32 @finite }
+event Event035Down from Server @sync { A: u16, B: f32 }
+event Event035Up from Client @sync { A: u16, B: f32 @finite }
+event Event036Down from Server @sync { A: u16, B: f32 }
+event Event036Up from Client @sync { A: u16, B: f32 @finite }
+event Event037Down from Server @sync { A: u16, B: f32 }
+event Event037Up from Client @sync { A: u16, B: f32 @finite }
+event Event038Down from Server @sync { A: u16, B: f32 }
+event Event038Up from Client @sync { A: u16, B: f32 @finite }
+event Event039Down from Server @sync { A: u16, B: f32 }
+event Event039Up from Client @sync { A: u16, B: f32 @finite }
+event Event040Down from Server @sync { A: u16, B: f32 }
+event Event040Up from Client @sync { A: u16, B: f32 @finite }
+event Event041Down from Server @sync { A: u16, B: f32 }
+event Event041Up from Client @sync { A: u16, B: f32 @finite }
+event Event042Down from Server @sync { A: u16, B: f32 }
+event Event042Up from Client @sync { A: u16, B: f32 @finite }
+event Event043Down from Server @sync { A: u16, B: f32 }
+event Event043Up from Client @sync { A: u16, B: f32 @finite }
+event Event044Down from Server @sync { A: u16, B: f32 }
+event Event044Up from Client @sync { A: u16, B: f32 @finite }
+event Event045Down from Server @sync { A: u16, B: f32 }
+event Event045Up from Client @sync { A: u16, B: f32 @finite }
+event Event046Down from Server @sync { A: u16, B: f32 }
+event Event046Up from Client @sync { A: u16, B: f32 @finite }
+event Event047Down from Server @sync { A: u16, B: f32 }
+event Event047Up from Client @sync { A: u16, B: f32 @finite }
+event Event048Down from Server @sync { A: u16, B: f32 }
+event Event048Up from Client @sync { A: u16, B: f32 @finite }
+event Event049Down from Server @sync { A: u16, B: f32 }
+event Event049Up from Client @sync { A: u16, B: f32 @finite }
+event Event050Down from Server @sync { A: u16, B: f32 }
+event Event050Up from Client @sync { A: u16, B: f32 @finite }
+event Event051Down from Server @sync { A: u16, B: f32 }
+event Event051Up from Client @sync { A: u16, B: f32 @finite }
+event Event052Down from Server @sync { A: u16, B: f32 }
+event Event052Up from Client @sync { A: u16, B: f32 @finite }
+event Event053Down from Server @sync { A: u16, B: f32 }
+event Event053Up from Client @sync { A: u16, B: f32 @finite }
+event Event054Down from Server @sync { A: u16, B: f32 }
+event Event054Up from Client @sync { A: u16, B: f32 @finite }
+event Event055Down from Server @sync { A: u16, B: f32 }
+event Event055Up from Client @sync { A: u16, B: f32 @finite }
+event Event056Down from Server @sync { A: u16, B: f32 }
+event Event056Up from Client @sync { A: u16, B: f32 @finite }
+event Event057Down from Server @sync { A: u16, B: f32 }
+event Event057Up from Client @sync { A: u16, B: f32 @finite }
+event Event058Down from Server @sync { A: u16, B: f32 }
+event Event058Up from Client @sync { A: u16, B: f32 @finite }
+event Event059Down from Server @sync { A: u16, B: f32 }
+event Event059Up from Client @sync { A: u16, B: f32 @finite }
+event Event060Down from Server @sync { A: u16, B: f32 }
+event Event060Up from Client @sync { A: u16, B: f32 @finite }
+event Event061Down from Server @sync { A: u16, B: f32 }
+event Event061Up from Client @sync { A: u16, B: f32 @finite }
+event Event062Down from Server @sync { A: u16, B: f32 }
+event Event062Up from Client @sync { A: u16, B: f32 @finite }
+event Event063Down from Server @sync { A: u16, B: f32 }
+event Event063Up from Client @sync { A: u16, B: f32 @finite }
+event Event064Down from Server @sync { A: u16, B: f32 }
+event Event064Up from Client @sync { A: u16, B: f32 @finite }
+event Event065Down from Server @sync { A: u16, B: f32 }
+event Event065Up from Client @sync { A: u16, B: f32 @finite }
+event Event066Down from Server @sync { A: u16, B: f32 }
+event Event066Up from Client @sync { A: u16, B: f32 @finite }
+event Event067Down from Server @sync { A: u16, B: f32 }
+event Event067Up from Client @sync { A: u16, B: f32 @finite }
+event Event068Down from Server @sync { A: u16, B: f32 }
+event Event068Up from Client @sync { A: u16, B: f32 @finite }
+event Event069Down from Server @sync { A: u16, B: f32 }
+event Event069Up from Client @sync { A: u16, B: f32 @finite }
+event Event070Down from Server @sync { A: u16, B: f32 }
+event Event070Up from Client @sync { A: u16, B: f32 @finite }
+event Event071Down from Server @sync { A: u16, B: f32 }
+event Event071Up from Client @sync { A: u16, B: f32 @finite }
+event Event072Down from Server @sync { A: u16, B: f32 }
+event Event072Up from Client @sync { A: u16, B: f32 @finite }
+event Event073Down from Server @sync { A: u16, B: f32 }
+event Event073Up from Client @sync { A: u16, B: f32 @finite }
+event Event074Down from Server @sync { A: u16, B: f32 }
+event Event074Up from Client @sync { A: u16, B: f32 @finite }
+event Event075Down from Server @sync { A: u16, B: f32 }
+event Event075Up from Client @sync { A: u16, B: f32 @finite }
+event Event076Down from Server @sync { A: u16, B: f32 }
+event Event076Up from Client @sync { A: u16, B: f32 @finite }
+event Event077Down from Server @sync { A: u16, B: f32 }
+event Event077Up from Client @sync { A: u16, B: f32 @finite }
+event Event078Down from Server @sync { A: u16, B: f32 }
+event Event078Up from Client @sync { A: u16, B: f32 @finite }
+event Event079Down from Server @sync { A: u16, B: f32 }
+event Event079Up from Client @sync { A: u16, B: f32 @finite }
+event Event080Down from Server @sync { A: u16, B: f32 }
+event Event080Up from Client @sync { A: u16, B: f32 @finite }
+event Event081Down from Server @sync { A: u16, B: f32 }
+event Event081Up from Client @sync { A: u16, B: f32 @finite }
+event Event082Down from Server @sync { A: u16, B: f32 }
+event Event082Up from Client @sync { A: u16, B: f32 @finite }
+event Event083Down from Server @sync { A: u16, B: f32 }
+event Event083Up from Client @sync { A: u16, B: f32 @finite }
+event Event084Down from Server @sync { A: u16, B: f32 }
+event Event084Up from Client @sync { A: u16, B: f32 @finite }
+event Event085Down from Server @sync { A: u16, B: f32 }
+event Event085Up from Client @sync { A: u16, B: f32 @finite }
+event Event086Down from Server @sync { A: u16, B: f32 }
+event Event086Up from Client @sync { A: u16, B: f32 @finite }
+event Event087Down from Server @sync { A: u16, B: f32 }
+event Event087Up from Client @sync { A: u16, B: f32 @finite }
+event Event088Down from Server @sync { A: u16, B: f32 }
+event Event088Up from Client @sync { A: u16, B: f32 @finite }
+event Event089Down from Server @sync { A: u16, B: f32 }
+event Event089Up from Client @sync { A: u16, B: f32 @finite }
+event Event090Down from Server @sync { A: u16, B: f32 }
+event Event090Up from Client @sync { A: u16, B: f32 @finite }
+event Event091Down from Server @sync { A: u16, B: f32 }
+event Event091Up from Client @sync { A: u16, B: f32 @finite }
+event Event092Down from Server @sync { A: u16, B: f32 }
+event Event092Up from Client @sync { A: u16, B: f32 @finite }
+event Event093Down from Server @sync { A: u16, B: f32 }
+event Event093Up from Client @sync { A: u16, B: f32 @finite }
+event Event094Down from Server @sync { A: u16, B: f32 }
+event Event094Up from Client @sync { A: u16, B: f32 @finite }
+event Event095Down from Server @sync { A: u16, B: f32 }
+event Event095Up from Client @sync { A: u16, B: f32 @finite }
+event Event096Down from Server @sync { A: u16, B: f32 }
+event Event096Up from Client @sync { A: u16, B: f32 @finite }
+event Event097Down from Server @sync { A: u16, B: f32 }
+event Event097Up from Client @sync { A: u16, B: f32 @finite }
+event Event098Down from Server @sync { A: u16, B: f32 }
+event Event098Up from Client @sync { A: u16, B: f32 @finite }
+event Event099Down from Server @sync { A: u16, B: f32 }
+event Event099Up from Client @sync { A: u16, B: f32 @finite }
+event Event100Down from Server @sync { A: u16, B: f32 }
+event Event100Up from Client @sync { A: u16, B: f32 @finite }

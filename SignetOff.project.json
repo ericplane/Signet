@@ -1,0 +1,8 @@
+{
+  "name": "Signet",
+  "emitLegacyScripts": false,
+  "globIgnorePaths": ["src/Security", "src/Security/**"],
+  "tree": {
+    "$path": "src"
+  }
+}

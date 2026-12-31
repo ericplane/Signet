@@ -1,0 +1,55 @@
+-- BlinkBlox 1.9.2, S12. The crowd uses Newest. The records use reliable changes and a snapshot on rejoin.
+-- Its own schema (generated/BlinkBlox/State, own remotes), as Zap's BenchState.zap: in BenchBlox.blink the states would
+-- change the generated dispatch and the schema signature, and with them S1-S11's code. The limit options are
+-- BenchBlox.blink's (see that file); StateBytesPerSecond, the state bytes a player gets a second (shipped 32768), is
+-- raised with them.
+-- Crowd: one record per entity, its whole state one Newest field ("carrying only its latest value"), so an entity's
+-- seq, position and yaw arrive together. The number is the most sends a second ("at most its rate a second"), a cap as
+-- with Lync's newest(hz). At 60 the receiver applied every update set at 30 Hz. The first reliable Add can
+-- duplicate a Newest update. A cap of 30 coalesced about a fifth of the changes.
+-- yaw is a quantized float ("how precise the value is and where it can be"): 2 bytes as f16, 0.00005 rad off at most
+-- (f16: 0.002). A vector takes a bare number type only, so rot in BenchBlox.blink stays vector<f16>.
+option ClientOutput = "../generated/BlinkBlox/State/Client.luau"
+option ServerOutput = "../generated/BlinkBlox/State/Server.luau"
+option TypesOutput = "../generated/BlinkBlox/State/Types.luau"
+option RemoteScope = "BENCH_BLINKBLOX_STATE"
+option RemotesFolder = "Bench_BlinkBloxState"
+option Casing = Pascal
+option MaxPacketSize = 262144
+option MaxEventsPerPacket = 4096
+option InboundBytesPerSecond = 8388608
+option InboundBurst = 16777216
+option InvocationTimeout = 10
+option StateBytesPerSecond = 8388608
+
+state Crowd {
+    Newest: { state: 60 },
+    Record: struct {
+        state: struct {
+            seq: u16,
+            pos: vector,
+            yaw: f32<0.0001>(-3.1416..3.1416)
+        }
+    }
+}
+
+struct KeyedRecord {
+    id: u16,
+    count: u16,
+    level: u8,
+    equipped: boolean
+}
+
+event Records {
+    From: Server,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: KeyedRecord[0..256]
+}
+
+event Snapshot {
+    From: Server,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: KeyedRecord[0..4096]
+}

@@ -1,0 +1,18 @@
+# The tools of this repository, installed by Rokit (https://github.com/rojo-rbx/rokit) with
+# `rokit install`. The first time it asks whether to trust each of them.
+#
+# The scripts in lune/ find these binaries in ~/.rokit/tool-storage themselves, so they also
+# work where ~/.rokit/bin is not on PATH.
+
+[tools]
+lune = "lune-org/lune@0.11.2"
+luau-lsp = "JohnnyMorganz/luau-lsp@1.70.1"
+rojo = "rojo-rbx/rojo@7.7.1"
+wally = "UpliftGames/wally@0.3.2"
+selene = "Kampfkarren/selene@0.33.0"
+stylua = "JohnnyMorganz/StyLua@2.6.0"
+# Checks the docs against the code and writes the docs site (gloss.toml).
+gloss = "ericplane/gloss@0.2.1"
+# The compilers of two libraries in the benchmark (bench/). Nothing else needs them.
+blink = "1Axen/blink@0.18.9"
+zap = "red-blox/zap@0.6.29"

@@ -1,0 +1,718 @@
+// NetRay Compile 0.2.1 definition for the competitor benchmark, S11 (bench/README.md): Event051..Event100, part
+// 2 of 2 (BenchMany1 and BenchMany2.netray.idl, -> generated/NetRayCompile/Many1, Many2).
+// Regenerate: bench/tools/gen_idl.sh
+// The Up events' f32 is bounded to every finite f32 (Bench.netray.idl explains); the Down events' stays bare.
+//
+// S11 is 100 events, each (u16, f32) both ways. NetRay Compile events have one
+// direction, so each event is declared once per direction (EventNNNDown from the
+// server, EventNNNUp from the client), one byte of id each. They have schemas and
+// remote scopes of their own, so they add nothing to the code and bytes of
+// Bench.netray.idl's scenarios.
+//
+// One schema of all 200 generates a server module at 86.7 % of the native code ceiling
+// of one module, above the 85 % the bench allows (bench/tests/test_native_size.luau),
+// so they are two halves, as Blink's and Zap's.
+option remote_scope = "BENCH_NETRAY_MANY2";
+option Validate = Basic;
+option DecodeStruct = Table;
+option MaxUnreliableBytes = 1000;
+
+event Event051Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event051Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event052Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event052Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event053Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event053Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event054Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event054Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event055Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event055Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event056Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event056Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event057Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event057Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event058Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event058Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event059Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event059Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event060Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event060Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event061Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event061Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event062Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event062Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event063Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event063Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event064Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event064Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event065Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event065Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event066Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event066Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event067Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event067Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event068Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event068Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event069Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event069Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event070Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event070Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event071Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event071Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event072Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event072Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event073Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event073Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event074Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event074Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event075Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event075Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event076Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event076Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event077Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event077Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event078Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event078Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event079Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event079Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event080Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event080Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event081Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event081Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event082Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event082Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event083Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event083Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event084Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event084Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event085Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event085Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event086Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event086Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event087Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event087Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event088Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event088Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event089Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event089Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event090Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event090Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event091Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event091Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event092Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event092Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event093Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event093Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event094Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event094Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event095Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event095Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event096Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event096Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event097Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event097Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event098Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event098Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event099Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event099Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+event Event100Down {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32),
+}
+
+event Event100Up {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u16, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}

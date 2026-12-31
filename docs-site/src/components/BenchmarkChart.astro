@@ -1,0 +1,24 @@
+---
+// One chart of the benchmark page: a table whose last column is a bar, so a screen
+// reader hears place, setup and value.
+import { BASELINE, bracketed, drawn, figure } from '../scripts/benchmark.mjs';
+interface Row { name: string; value?: number; place?: number[]; unsettled?: boolean; lost?: number; mode?: boolean }
+interface Props { title: string; unit: string; rows: Row[]; modes: Row[] }
+const { title, unit, rows, modes } = Astro.props;
+---
+<figure class="bench-chart">
+    <figcaption><strong>{title}</strong><span>{unit}</span></figcaption>
+    <table>
+        <colgroup><col class="bench-place" /><col class="bench-setup" /><col /></colgroup>
+        <thead class="sr-only"><tr><th scope="col">Place</th><th scope="col">Setup</th><th scope="col">{unit}</th></tr></thead>
+        <tbody>
+            {drawn(rows, modes).map((row: Row & { share: number; skips: boolean }) => (
+                <tr class:list={{ 'is-signet': row.name === 'Signet', 'is-mode': row.mode, 'is-baseline': row.name === BASELINE, skips: row.skips }}>
+                    <td class="bench-place">{row.place ? bracketed(row.place[0], row.mode) : '–'}</td>
+                    <th scope="row">{row.name}</th>
+                    <td><span class="bench-bar" style={`--share: ${row.share.toFixed(4)}`}><i aria-hidden="true"></i><b>{figure(row.value)}{row.unsettled && <small> unsettled</small>}{row.lost && <small> lost {figure(row.lost)} %</small>}</b></span></td>
+                </tr>
+            ))}
+        </tbody>
+    </table>
+</figure>

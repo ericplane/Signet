@@ -1,0 +1,138 @@
+-- Inventory and shop for an RPG (Blink 0.18.9): server-owned inventory, shop calls, player trading.
+option ClientOutput = "../Shared/Net/Shop.client.luau"
+option ServerOutput = "../Shared/Net/Shop.server.luau"
+option TypesOutput = "../Shared/Net/Shop.types.luau"
+option Casing = Pascal
+
+type ItemId = u16
+type Gold = u32
+
+enum Rarity = { Common, Uncommon, Rare, Epic, Legendary }
+enum Slot = { Head, Chest, Legs, MainHand, OffHand }
+
+struct ItemStack {
+    Id: ItemId,
+    Count: u16(1..999),
+    Durability: u8(0..100)?,
+}
+
+struct CatalogEntry {
+    Id: ItemId,
+    Name: string(1..48),
+    Price: Gold,
+    Rarity: Rarity,
+    Tint: Color3?,
+    OnSaleUntil: DateTime?,
+}
+
+-- the detail view adds a description to the catalog row
+struct ItemDetails {
+    ..CatalogEntry,
+    Description: string(..512),
+    Tags: string(..16)[..8],
+}
+
+-- one page of a paged listing
+struct Page<T> {
+    Items: T[..50],
+    NextCursor: u16?,
+}
+
+map Inventory = { [ItemId]: ItemStack }
+map Equipment = { [Slot]: ItemId }
+
+enum PurchaseResult = "Status" {
+    Bought { Gold: Gold, Stack: ItemStack },
+    NotEnoughGold { Missing: Gold },
+    SoldOut {},
+    Cooldown { Seconds: u8 },
+}
+
+event InventorySync {
+    From: Server,
+    Type: Reliable,
+    Call: SingleAsync,
+    Data: Inventory
+}
+
+event GoldChanged {
+    From: Server,
+    Type: Reliable,
+    Call: SingleAsync,
+    Data: Gold
+}
+
+event EquipmentSync {
+    From: Server,
+    Type: Reliable,
+    Call: SingleAsync,
+    Data: Equipment
+}
+
+event Equip {
+    From: Client,
+    Type: Reliable,
+    Call: SingleAsync,
+    Data: (Slot, ItemId?)
+}
+
+event Drop {
+    From: Client,
+    Type: Reliable,
+    Call: SingleAsync,
+    Data: (ItemId, u16(1..999))
+}
+
+scope Shop {
+    function Buy {
+        Yield: Coroutine,
+        Data: (ItemId, u16(1..99)),
+        Return: PurchaseResult
+    }
+
+    function Sell {
+        Yield: Coroutine,
+        Data: (ItemId, u16(1..999)),
+        Return: (boolean, Gold)
+    }
+
+    function Browse {
+        Yield: Coroutine,
+        Data: (Rarity?, u16),
+        Return: Page<CatalogEntry>
+    }
+
+    function Details {
+        Yield: Coroutine,
+        Data: ItemId,
+        Return: ItemDetails?
+    }
+
+    scope Trade {
+        struct Offer {
+            To: Instance(Player),
+            Items: ItemStack[..12],
+            Gold: Gold,
+        }
+
+        function Propose {
+            Yield: Coroutine,
+            Data: Offer,
+            Return: boolean
+        }
+
+        event Incoming {
+            From: Server,
+            Type: Reliable,
+            Call: SingleAsync,
+            Data: (Instance(Player), Offer)
+        }
+
+        event Respond {
+            From: Client,
+            Type: Reliable,
+            Call: SingleAsync,
+            Data: (Instance(Player), boolean)
+        }
+    }
+}

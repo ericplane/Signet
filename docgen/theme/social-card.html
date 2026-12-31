@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Signet social card</title>
+<style>
+    @font-face {
+        font-family: 'Inter Card';
+        src: url('../../docs-site/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+        font-weight: 100 900;
+    }
+    @font-face {
+        font-family: 'Mono Card';
+        src: url('../../docs-site/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+        font-weight: 400;
+    }
+    * { box-sizing: border-box; }
+    body {
+        position: relative;
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        color: #f4f6fa;
+        background: #15151a;
+        font-family: 'Inter Card', 'Segoe UI', sans-serif;
+        -webkit-font-smoothing: antialiased;
+    }
+    body::before, body::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+    }
+    body::before {
+        background: radial-gradient(ellipse at 84% 47%, rgb(40 158 235 / 14%), transparent 57%);
+    }
+    body::after {
+        background-image: linear-gradient(#303641 1px, transparent 1px),
+                          linear-gradient(90deg, #303641 1px, transparent 1px);
+        background-size: 40px 40px;
+        mask-image: radial-gradient(ellipse at 78% 50%, #000, transparent 67%);
+    }
+    header, main, footer { position: absolute; z-index: 1; }
+    header {
+        top: 60px;
+        left: 72px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+    .wordmark { font-size: 36px; font-weight: 730; letter-spacing: -0.055em; }
+    .divider { width: 1px; height: 26px; margin: 0 8px 0 12px; background: #40404a; transform: rotate(15deg); }
+    .label { font-size: 22px; color: #9aa0ad; font-weight: 450; }
+    main {
+        top: 150px;
+        left: 72px;
+        right: 72px;
+        display: grid;
+        grid-template-columns: 1fr 448px;
+        column-gap: 32px;
+        align-items: start;
+    }
+    h1 { margin: 0; font-size: 84px; line-height: 1.02; letter-spacing: -0.065em; font-weight: 680; }
+    h1 span { color: #66e2f2; }
+    p { margin: 29px 0 0; font-size: 25px; line-height: 1.5; color: #9aa0ad; }
+    .editor {
+        margin-top: 10px;
+        overflow: hidden;
+        border: 1px solid #343943;
+        border-radius: 16px;
+        background: #101014;
+        box-shadow: 0 30px 70px -40px rgb(0 0 0 / 80%);
+        font-family: 'Mono Card', Consolas, monospace;
+    }
+    .tab {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 20px;
+        background: #1b1b21;
+        border-bottom: 1px solid #2c2c35;
+        font-size: 15px;
+    }
+    .tab svg { color: #66e2f2; }
+    pre { margin: 0; padding: 18px 20px; font: inherit; font-size: 17px; line-height: 1.75; tab-size: 4; color: #c6cbd5; }
+    .keyword { color: #ccaef5; }
+    .function { color: #9bd1ff; }
+    .string { color: #83e4e9; }
+    .type { color: #e9ca92; }
+    footer { display: flex; align-items: center; gap: 13px; right: 72px; bottom: 56px; font-size: 20px; color: #939baa; }
+    footer::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #66e2f2; box-shadow: 0 0 0 5px rgb(40 158 235 / 14%); }
+</style>
+</head>
+<body>
+<header>
+    <img src="assets/logo.svg" width="50" height="50" alt="">
+    <span class="wordmark">Signet</span>
+    <span class="divider"></span>
+    <span class="label">Docs</span>
+</header>
+<main>
+    <section>
+        <h1>Networking,<br><span>sealed and<br>typed.</span></h1>
+        <p>Define your Roblox events and calls<br>in one shared module per feature.</p>
+    </section>
+    <section class="editor" aria-label="Luau example">
+        <div class="tab">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"/></svg>
+            Game.luau
+        </div>
+<pre><span class="keyword">local</span> t = Net.T
+
+<span class="keyword">return</span> <span class="function">Net.Define</span>(<span class="string">"Game"</span>, {
+	Score = <span class="function">Net.ToClient</span>(<span class="type">t.U32</span>),
+	GetCoins = <span class="function">Net.Call</span>(<span class="type">t.None</span>, <span class="type">t.U32</span>),
+})</pre>
+    </section>
+</main>
+<footer>signet.ericplane.dev</footer>
+</body>
+</html>

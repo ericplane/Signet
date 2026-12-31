@@ -1,0 +1,22 @@
+# Migration report: CombatPackets
+
+Converted by `signet convert --from packet` from `CombatPackets.luau`. Work through every box before
+shipping. Signet and the old library can run side by side while you rewrite the call sites event by event.
+
+Rate-limit presets (per player, per definition): Default 60/s burst 120, Input 60/s burst 300,
+Action 10/s burst 20, Economy 2/s burst 4, Chat 2/s burst 5, Upload 1/s burst 4, Rpc 20/s burst 40.
+
+## Module
+
+- [ ] Packet sends every packet reliably. Move per-frame state (positions, aim) to Delivery = "Latest" and one-shot effects to "Unreliable".
+
+## Definitions
+
+- [ ] **Shoot**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Hit**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Hit**: Instance became t.AnyInstance: name the class (t.Instance.BasePart) so Signet checks IsA.
+- [ ] **Look**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Reload**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Snapshot**: array: Packet counts with a u16; Signet defaults to 256 elements (t.Array(T, max) to change it).
+- [ ] **Respawn**: client-reachable: confirm RateLimit "Rpc" and add a Guard or server authority.
+- [ ] **Respawn**: the response had several values; it became a struct { Value1, ... }.

@@ -1,0 +1,26 @@
+# Migration report: Shop
+
+Converted by `signet convert --from blink` from `Shop.blink`. Work through every box before
+shipping. Signet and the old library can run side by side while you rewrite the call sites event by event.
+
+Rate-limit presets (per player, per definition): Default 60/s burst 120, Input 60/s burst 300,
+Action 10/s burst 20, Economy 2/s burst 4, Chat 2/s burst 5, Upload 1/s burst 4, Rpc 20/s burst 40.
+
+## Module
+
+- [ ] **Inventory**: map has no size bound in Blink; Signet defaults to 64 entries (t.Map(K, V, max) to raise it).
+- [ ] **Equipment**: map has no size bound in Blink; Signet defaults to 64 entries (t.Map(K, V, max) to raise it).
+- [ ] **PurchaseResult**: tagged enum (tag field "Status") became t.Variant: values are { Type = "Case", Value = { ... } } instead of Blink's flat { Status = "Case", ... }; update readers and writers.
+- [ ] SingleSync / SingleAsync events (InventorySync, GoldChanged, EquipmentSync, Equip, Drop, Shop.Trade.Incoming, Shop.Trade.Respond) kept one listener, so a second On replaced the first; Signet's On adds a listener: disconnect the old one where your code calls On again.
+
+## Definitions
+
+- [ ] **Equip**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Drop**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Shop.Buy**: client-reachable: confirm RateLimit "Rpc" and add a Guard or server authority.
+- [ ] **Shop.Sell**: client-reachable: confirm RateLimit "Rpc" and add a Guard or server authority.
+- [ ] **Shop.Sell**: Return was a tuple; Signet responses are one value, so it became a struct { Value1, ... }.
+- [ ] **Shop.Browse**: client-reachable: confirm RateLimit "Rpc" and add a Guard or server authority.
+- [ ] **Shop.Details**: client-reachable: confirm RateLimit "Rpc" and add a Guard or server authority.
+- [ ] **Shop.Trade.Propose**: client-reachable: confirm RateLimit "Rpc" and add a Guard or server authority.
+- [ ] **Shop.Trade.Respond**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.

@@ -1,0 +1,26 @@
+---
+# Globals that selene's roblox standard library does not know (see selene.toml).
+globals:
+  # The Lune test host (lune/test-host.luau): its clock, players, realm and remote log. It is
+  # nil in Studio, so specs reach it through test/Helpers/TestHost.luau, which falls back to
+  # the engine.
+  __SignetHost:
+    property: read-only
+  __SignetHost.*:
+    property: read-only
+  # The library that `type function` bodies use.
+  types:
+    any: true
+  # Instance handles and whole-vector buffer functions are newer than selene's library.
+  InstanceHandle.new:
+    args:
+      - type: any
+  buffer.readvectorf32x3:
+    args:
+      - type: any
+      - type: number
+  buffer.writevectorf32x3:
+    args:
+      - type: any
+      - type: number
+      - type: any

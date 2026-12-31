@@ -1,0 +1,119 @@
+{
+  "name": "SignetCompetitorBench",
+  "globIgnorePaths": [
+    "**/*.md",
+    "**/*.d.ts",
+    "**/package.json",
+    "**/tsconfig.json",
+    "**/*.spec.lua",
+    "**/*.spec.luau",
+    "**/manifest.json"
+  ],
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$className": "Workspace",
+      "$properties": {
+        "UseNewLuauTypeSolver": "Enabled",
+        "StreamingEnabled": false,
+        "SignalBehavior": "Deferred"
+      },
+      "Baseplate": {
+        "$className": "Part",
+        "$properties": {
+          "Anchored": true,
+          "Size": [512, 1, 512],
+          "Position": [0, -0.5, 0],
+          "Locked": true
+        }
+      }
+    },
+    "HttpService": {
+      "$className": "HttpService",
+      "$properties": {
+        "HttpEnabled": true
+      }
+    },
+    "Players": {
+      "$className": "Players",
+      "$properties": {
+        "CharacterAutoLoads": false
+      }
+    },
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Bench": {
+        "$className": "Folder",
+        "Config": {
+          "$path": "bench/src/Config.luau"
+        },
+        "Shared": {
+          "$path": "bench/src/Shared"
+        },
+        "Adapters": {
+          "$path": "bench/src/Adapters"
+        },
+        "Vendor": {
+          "$path": "bench/vendor"
+        },
+        "Generated": {
+          "$path": "bench/generated"
+        },
+        "RemoteName.profiler": {
+          "$path": "bench/src/RemoteName.profiler.luau"
+        },
+        "BuildInfo": {
+          "$path": {
+            "optional": "bench/build-info.json"
+          }
+        }
+      },
+      "Packages": {
+        "$className": "Folder",
+        "Signet": {
+          "$path": {
+            "optional": "src"
+          }
+        },
+        "SignetOff": {
+          "$path": {
+            "optional": "bench/SignetOff.project.json"
+          }
+        },
+        "SignetSigned": {
+          "$path": {
+            "optional": "src"
+          }
+        },
+        "SignetBlake3": {
+          "$path": {
+            "optional": "src"
+          }
+        },
+        "SignetPrev": {
+          "$path": {
+            "optional": "bench/prev/src"
+          }
+        }
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "BenchOrchestrator": {
+        "$path": "bench/src/Server/Orchestrator.server.luau"
+      },
+      "SignetConfig": {
+        "$path": "bench/src/Server/SignetConfig.luau"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "BenchRunner": {
+          "$path": "bench/src/Client/Runner"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,124 @@
+// NetRay Compile 0.2.1 definition for the competitor benchmark (bench/README.md).
+// Regenerate: bench/tools/gen_idl.sh
+// Every float the server reads from clients (Small, Settings.sensitivity, Hit's vectors in BenchRefs, S11's Up
+// events) is bounded to every finite f32, as bench/README.md asks ("Fairness rules"): "a bounded float rejects NaN"
+// (docs/type-system.md), and the bytes sent are the same. Floats only the server writes stay bare.
+option remote_scope = "BENCH_NETRAY";
+option Validate = Basic;
+option DecodeStruct = Table;
+option MaxUnreliableBytes = 1000;
+
+struct Entity {
+  id: u16,
+  pos: vector,
+  rot: vector<f16>,
+  hp: u8,
+  alive: bool,
+  crouching: bool,
+  sprinting: bool,
+  grounded: bool,
+}
+
+struct Guild {
+  name: string<32>,
+  rank: u8,
+  motto: optional string<64>,
+}
+
+struct Settings {
+  volume: u8,
+  sensitivity: f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440),
+  language: optional string<16>,
+}
+
+struct Mixed {
+  name: string<32>,
+  title: optional string<32>,
+  level: u16,
+  guild: optional Guild,
+  settings: Settings,
+  lastMessage: optional string<128>,
+}
+
+event Entities {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: array<Entity, 128>,
+}
+
+event Bools {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: array<bool, 1024>,
+}
+
+event MixedDown {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: Mixed,
+}
+
+event MixedUp {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: Mixed,
+}
+
+event Small {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (u8, f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)),
+}
+
+function Echo {
+  Yield: SingleSync,
+  Data: (u32),
+  Return: (u32),
+}
+
+// S9 large payloads (Config.InventoryItems / UploadItems; the lists are capped at 4096 down and 1024 up)
+struct Item {
+  id: u16,
+  count: u16,
+  name: string<16>,
+  rarity: u8,
+  equipped: bool,
+}
+
+struct InventoryData {
+  rev: u16,
+  gold: u32,
+  items: array<Item, 4096>,
+}
+
+struct UploadData {
+  rev: u16,
+  gold: u32,
+  items: array<Item, 1024>,
+}
+
+event Inventory {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: InventoryData,
+}
+
+event Upload {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: UploadData,
+}
+
+// S10 Instance references (Targets, Hit) are in BenchRefs.netray.idl: an Instance is a passthrough argument in
+// NetRay Compile, and one passthrough event in a schema makes every reliable send of that schema carry the
+// passthrough tables (see that file).
+
+// S11 many event types (Event001..Event100) are in BenchMany1.netray.idl and
+// BenchMany2.netray.idl: see the note there.

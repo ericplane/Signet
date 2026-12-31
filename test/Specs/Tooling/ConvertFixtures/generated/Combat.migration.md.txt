@@ -1,0 +1,30 @@
+# Migration report: Combat
+
+Converted by `signet convert --from blink` from `Combat.blink`. Work through every box before
+shipping. Signet and the old library can run side by side while you rewrite the call sites event by event.
+
+Rate-limit presets (per player, per definition): Default 60/s burst 120, Input 60/s burst 300,
+Action 10/s burst 20, Economy 2/s burst 4, Chat 2/s burst 5, Upload 1/s burst 4, Rpc 20/s burst 40.
+
+## Module
+
+- [ ] option WriteValidations has no Signet equivalent and was ignored.
+- [ ] **StatusFlags**: set became a struct of t.Bool (Blink's value type): send every flag, true or false (Blink read a missing flag as false).
+- [ ] **Ability**: vector(-80..80) bounds the magnitude in Blink; Signet has no magnitude check: check the magnitude in a Guard.
+- [ ] **Ability**: tagged enum (tag field "Kind") became t.Variant: values are { Type = "Case", Value = { ... } } instead of Blink's flat { Kind = "Case", ... }; update readers and writers.
+- [ ] SingleSync / SingleAsync events (Fire, ReportHit, Look, Reload, Snapshot, Damaged, Muzzle, Abilities.Cast, 1 more) kept one listener, so a second On replaced the first; Signet's On adds a listener: disconnect the old one where your code calls On again.
+
+## Definitions
+
+- [ ] **Fire**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **ReportHit**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Look**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Reload**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Snapshot**: can encode to 1281 B, more than one datagram (about 940 B), so it sets Chunk = true: the array is split across datagrams and each piece arrives as its own event.
+- [ ] **Muzzle**: CFrame: f16 orientation angles became a 10-bit quaternion (at most 0.27 degrees off).
+- [ ] **Abilities.Cast**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Abilities.Cooldowns**: map has no size bound in Blink; Signet defaults to 64 entries (t.Map(K, V, max) to raise it).
+- [ ] **Respawn**: client-reachable: confirm RateLimit "Rpc" and add a Guard or server authority.
+- [ ] **Respawn**: CFrame: Signet's default t.CFrame() quantizes rotation (13-19 B); use t.CFrame({ Rotation = "Exact" }) for exact values.
+- [ ] **Respawn**: Return was a tuple; Signet responses are one value, so it became a struct { Value1, ... }.
+- [ ] **GetLoadout**: client-reachable: confirm RateLimit "Rpc" and add a Guard or server authority.

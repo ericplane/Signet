@@ -1,0 +1,31 @@
+# Migration report: ZapBench
+
+Converted by `signet convert --from zap` from `bench/idl/Bench.zap`. Work through every box before
+shipping. Signet and the old library can run side by side while you rewrite the call sites event by event.
+
+Rate-limit presets (per player, per definition): Default 60/s burst 120, Input 60/s burst 300,
+Action 10/s burst 20, Economy 2/s burst 4, Chat 2/s burst 5, Upload 1/s burst 4, Rpc 20/s burst 40.
+
+## Module
+
+- [ ] opt remote_scope = "BENCH_ZAP": Signet uses its own two remotes for every define; nothing to configure.
+- [ ] opt casing = "PascalCase": Signet's API is PascalCase (Fire, On, Invoke) whatever Zap's casing was; update call sites.
+- [ ] opt yield_type = "yield": Signet's Invoke yields and returns the value (Try returns a result); rewrite future / promise handling at the call sites.
+- [ ] **Mixed**: string.utf8(..32) counts characters and Zap checks at most 128 bytes, so it became t.String(128) (Signet counts bytes and checks UTF-8 on what clients send); lower it to 32 for ASCII text.
+- [ ] **Mixed**: string.utf8(..64) counts characters and Zap checks at most 256 bytes, so it became t.String(256) (Signet counts bytes and checks UTF-8 on what clients send); lower it to 64 for ASCII text.
+- [ ] **Mixed**: string.utf8(..16) counts characters and Zap checks at most 64 bytes, so it became t.String(64) (Signet counts bytes and checks UTF-8 on what clients send); lower it to 16 for ASCII text.
+- [ ] **Mixed**: string.utf8(..128) counts characters and Zap checks at most 512 bytes, so it became t.String(512) (Signet counts bytes and checks UTF-8 on what clients send); lower it to 128 for ASCII text.
+- [ ] opt server_output, client_output, types_output: Signet generates no network code; this define module is the only output (`signet types` writes the static types).
+- [ ] SingleSync / SingleAsync events (Entities, Bools, MixedDown, MixedUp, Small) kept one callback (SetCallback replaced the previous one); Signet's On adds a listener: disconnect the old one where your code sets a new callback.
+
+## Definitions
+
+- [ ] **Entities**: bytes per event (Zap -> Signet, worst case): 3,585 B -> 3,522 B (-63 B).
+- [ ] **Bools**: bytes per event (Zap -> Signet, worst case): 1,026 B -> 130 B (-896 B).
+- [ ] **MixedDown**: bytes per event (Zap -> Signet, worst case): 1,233 B -> 1,236 B (+3 B).
+- [ ] **MixedUp**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **MixedUp**: bytes per event (Zap -> Signet, worst case): 1,233 B -> 1,236 B (+3 B).
+- [ ] **Small**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Small**: bytes per event (Zap -> Signet, worst case): 5 B -> 5 B (same).
+- [ ] **Echo**: client-reachable: confirm RateLimit "Rpc" and add a Guard or server authority.
+- [ ] **Echo**: bytes per call (Zap -> Signet, worst case): request 4 B -> 4 B (same), response 4 B -> 4 B (same).

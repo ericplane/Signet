@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noLib": true,
+    "target": "ESNext",
+    "module": "commonjs",
+    "moduleDetection": "force",
+    "moduleResolution": "node",
+    "allowSyntheticDefaultImports": true,
+    "typeRoots": ["node_modules/@rbxts"],
+    "types": ["compiler-types", "types"],
+    "rootDir": "src",
+    "outDir": "out",
+    "skipLibCheck": true
+  },
+  "include": ["src/valid.ts", "src/guards.ts"]
+}

@@ -1,0 +1,90 @@
+{
+  "name": "SignetTest",
+  "globIgnorePaths": [
+    "test/TypeFixtures/**"
+  ],
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$className": "Workspace",
+      "$properties": {
+        "UseNewLuauTypeSolver": "Enabled"
+      }
+    },
+    "Players": {
+      "$className": "Players",
+      "$properties": {
+        "CharacterAutoLoads": false
+      }
+    },
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Packages": {
+        "$className": "Folder",
+        "Signet": {
+          "$path": "default.project.json"
+        },
+        "SignetStripped": {
+          "$path": "bench/SignetOff.project.json"
+        },
+        "SignetGuards": {
+          "$path": "guards.project.json"
+        }
+      },
+      "DevPackages": {
+        "$path": "DevPackages",
+        "Promise": {
+          "$path": "bench/vendor/Comm/_Index/evaera_promise@4.0.0/promise"
+        },
+        "SignetTest": {
+          "$path": "testkit.project.json"
+        },
+        "Signet": {
+          "$path": "scripts/Links/Signet.luau"
+        },
+        "Stripped": {
+          "$className": "Folder",
+          "SignetTest": {
+            "$path": "testkit.project.json"
+          },
+          "Signet": {
+            "$path": "scripts/Links/SignetStripped.luau"
+          }
+        }
+      },
+      "SignetDev": {
+        "$className": "Folder",
+        "Test": {
+          "$path": "test"
+        },
+        "TestBridge": {
+          "$className": "RemoteEvent"
+        },
+        "Vendor": {
+          "$className": "Folder",
+          "Packet": {
+            "$path": "bench/vendor/Packet/Packet"
+          }
+        }
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "$properties": {
+        "LoadStringEnabled": true
+      },
+      "RunSignetTests": {
+        "$path": "scripts/RunTests.server.luau"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "SignetClientTests": {
+          "$path": "scripts/RunClientTests.client.luau"
+        }
+      }
+    }
+  }
+}

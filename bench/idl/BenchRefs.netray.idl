@@ -1,0 +1,37 @@
+// NetRay Compile 0.2.1 definition for the competitor benchmark, S10 (bench/README.md): Targets and Hit.
+// Regenerate: bench/tools/gen_idl.sh
+// Hit's vectors bound each component to every finite f32 (vector<f32(min..max)>; Bench.netray.idl explains).
+//
+// Own schema (generated/NetRayCompile/Refs, own remote scope) because of how NetRay
+// Compile carries Instances: as passthrough arguments of the remote call. Once one
+// event of a schema has a passthrough argument, the generated reliable channel sends a
+// pass-count list and a passthrough list next to the payload on EVERY reliable flush
+// and Fire of that schema (checked with 0.2.0). In Bench.netray.idl that would change
+// the wire format and CPU of S1-S8. A game that wants to avoid it separates its
+// Instance events the same way, so this is the library at its best, not a handicap.
+option remote_scope = "BENCH_NETRAY_REFS";
+option Validate = Basic;
+option DecodeStruct = Table;
+option MaxUnreliableBytes = 1000;
+
+// Instances are top-level passthrough arguments only (an Instance inside a struct or an array is refused:
+// "Unsupported serialized type 'passthrough'"), so the target list is the list of Instances as one passthrough
+// argument (unknown: the engine's own encoding) plus the per-target fields.
+struct TargetState {
+  hp: u8,
+  pos: vector,
+}
+
+event Targets {
+  From: Server,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (unknown, array<TargetState, 32>),
+}
+
+event Hit {
+  From: Client,
+  Type: Reliable,
+  Call: SingleSync,
+  Data: (Instance, vector<f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)>, vector<f32(-340282346638528859811704183484516925440..340282346638528859811704183484516925440)>, u8),
+}

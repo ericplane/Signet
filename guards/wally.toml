@@ -1,0 +1,16 @@
+[package]
+name = "ericplane/signet-guards"
+description = "SignetGuards: universal, lag-aware server Guards for Signet (Cooldown, Distance, MaxSpeed, Rate, Budget, Unique, Matches, OneOf and your own, composable). Optional and dependency-free."
+version = "0.1.0"
+license = "Apache-2.0"
+authors = ["ericplane"]
+registry = "https://github.com/UpliftGames/wally-index"
+repository = "https://github.com/ericplane/Signet"
+realm = "shared"
+
+# Published from this folder; scripts/release/stage.py puts the sources under src/. The
+# add-on has no dependencies: it never requires Signet, its guards only have the signature
+# that Signet's Guard expects. So it carries Signet's version without pinning it
+# (docs/guide/guards.md). It is for the server: requiring it on a client raises.
+include = ["*.luau", "wally.toml"]
+exclude = ["**"]

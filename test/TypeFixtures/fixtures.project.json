@@ -1,0 +1,38 @@
+{
+  "name": "SignetTypeFixtures",
+  "emitLegacyScripts": false,
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Packages": {
+        "$className": "Folder",
+        "Signet": { "$path": "../../default.project.json" },
+        "SignetGuards": { "$path": "../../guards.project.json" },
+        "SignetTest": { "$path": "../../testkit.project.json" },
+        "Scribe": { "$path": "Stubs/Scribe.luau" }
+      },
+      "Shared": {
+        "$className": "Folder",
+        "Net": { "$path": "Shared/Net" },
+        "Items": { "$path": "Shared/Items.luau" },
+        "ScribeOverSignet": { "$path": "Shared/ScribeOverSignet.luau" }
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "Fixtures": { "$path": "Server" },
+      "Snippets": { "$path": "Snippets" },
+      "ShopLogic": { "$path": "Shared/ShopLogic.luau" },
+      "Invalid": { "$path": "Invalid" },
+      "OldSolver": { "$path": "OldSolver" }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "Fixtures": { "$path": "Client" }
+      }
+    }
+  }
+}

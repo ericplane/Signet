@@ -1,0 +1,41 @@
+# Migration report: ZapKitchen
+
+Converted by `signet convert --from zap` from `test/Specs/Tooling/ConvertFixtures/Zap/Kitchen.zap.txt`. Work through every box before
+shipping. Signet and the old library can run side by side while you rewrite the call sites event by event.
+
+Rate-limit presets (per player, per definition): Default 60/s burst 120, Input 60/s burst 300,
+Action 10/s burst 20, Economy 2/s burst 4, Chat 2/s burst 5, Upload 1/s burst 4, Rpc 20/s burst 40.
+
+## Module
+
+- [ ] opt casing = "camelCase": Signet's API is PascalCase (Fire, On, Invoke) whatever Zap's casing was; update call sites.
+- [ ] opt write_checks = true: Signet checks every value it sends and receives against the schema; nothing to configure.
+- [ ] **Action**: tagged enum (tag field "Kind") became t.Variant: values are { Type = "Case", Value = { ... } } instead of Zap's flat { Kind = "Case", ... }; update readers and writers.
+- [ ] **Loadout**: string.utf8(..16) counts characters and Zap checks at most 64 bytes, so it became t.String(64) (Signet counts bytes and checks UTF-8 on what clients send); lower it to 16 for ASCII text.
+- [ ] **Loadout**: map has no size bound in Zap; Signet's default 64 entries is written out: raise it if you send more.
+- [ ] **Loadout**: set has no size bound in Zap; Signet's default 64 entries is written out: raise it if you send more.
+- [ ] opt server_output, client_output: Signet generates no network code; this define module is the only output (`signet types` writes the static types).
+- [ ] SingleSync / SingleAsync events (Chat) kept one callback (SetCallback replaced the previous one); Signet's On adds a listener: disconnect the old one where your code sets a new callback.
+
+## Definitions
+
+- [ ] **Act**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Act**: bytes per event (Zap -> Signet, worst case): 13 B -> 13 B (same).
+- [ ] **Aim**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Aim**: call: Polling: drain it with Net.Iter(face) in your system loop.
+- [ ] **Aim**: bytes per event (Zap -> Signet, worst case): 8 B -> 8 B (same).
+- [ ] **Look**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Look**: bytes per event (Zap -> Signet, worst case): 9 B -> 9 B (same).
+- [ ] **Spawned**: CFrame: Signet's default t.CFrame() quantizes rotation (13-19 B, Zap 24 B); use t.CFrame({ Rotation = "Exact" }) for exact values.
+- [ ] **Spawned**: f64 range check dropped (Signet ranges are f32: t.Float(min, max[, step])); check it in a Guard.
+- [ ] **Spawned**: bytes per event (Zap -> Signet, worst case): 57 B -> 50 B (-7 B).
+- [ ] **Chat**: client-reachable: confirm RateLimit "Default" and add a Guard or server authority.
+- [ ] **Chat**: string.utf8 has no max in Zap (a u16 length, up to 65,535 B); Signet's default 256 B is written out (t.String(256)): raise it if your values are longer.
+- [ ] **Chat**: unknown became t.Unknown(1024): it carries nil, booleans, numbers, strings, buffers, Vector3 and tables of them, not Instances or other datatypes (Zap's unknown did), at most 1024 B in the payload (Zap sent it through the remote's instance list, which its byte count leaves out); prefer a typed schema.
+- [ ] **Chat**: array has no max in Zap (a u16 count); Signet's default 256 elements is written out: raise it if you send more.
+- [ ] **Chat**: bytes per event (Zap -> Signet, worst case): 8,783 B -> 9,806 B (+1,023 B).
+- [ ] **Chat**: carries t.Unknown from the client, so it sets AllowUnknown = true (the source accepted any value here too); replace it with a typed schema.
+- [ ] **Equip**: client-reachable: confirm RateLimit "Rpc" and add a Guard or server authority.
+- [ ] **Equip**: string.utf8(..20) counts characters and Zap checks at most 80 bytes, so it became t.String(80) (Signet counts bytes and checks UTF-8 on what clients send); lower it to 20 for ASCII text.
+- [ ] **Equip**: rets was a tuple; Signet responses are one value, so it became a struct { Value1, ... }.
+- [ ] **Equip**: bytes per call (Zap -> Signet, worst case): request 4,361 B -> 4,360 B (-1 B), response 82 B -> 82 B (same).

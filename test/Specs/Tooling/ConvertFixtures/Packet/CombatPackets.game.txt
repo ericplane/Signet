@@ -1,0 +1,51 @@
+-- Game code that uses CombatPackets (scanned for directions and handler parameter names).
+
+-- ServerScriptService/CombatServer.server.luau
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Packets = require(ReplicatedStorage.Shared.CombatPackets)
+local Weapons = require(script.Parent.Weapons)
+
+Packets.Shoot.OnServerEvent:Connect(function(player, weapon: number, origin: Vector3, direction: Vector3, shot: number)
+	Weapons.Fire(player, weapon, origin, direction, shot)
+end)
+
+Packets.Hit.OnServerEvent:Connect(function(player: Player, target: Instance, shot, headshot)
+	Weapons.ValidateHit(player, target, shot, headshot)
+end)
+
+Packets.Look.OnServerEvent:Connect(function(player, pitch, yaw)
+	Weapons.SetAim(player, pitch, yaw)
+end)
+
+Packets.Reload.OnServerEvent:Connect(function(player)
+	Weapons.Reload(player)
+end)
+
+Packets.Respawn.OnServerInvoke = function(player, spawnIndex)
+	return Weapons.Respawn(player, spawnIndex)
+end
+
+local function broadcast(states)
+	Packets.Snapshot:Fire(states)
+end
+
+-- StarterPlayerScripts/CombatClient.client.luau
+Packets.Snapshot.OnClientEvent:Connect(function(states)
+	print(states)
+end)
+
+Packets.Damaged.OnClientEvent:Connect(function(health, attacker)
+	print(health, attacker)
+end)
+
+Packets.Effect.OnClientEvent:Connect(function(effect, at: CFrame, color: Color3)
+	print(effect, at, color)
+end)
+
+Packets.Killfeed.OnClientEvent:Connect(function(entry)
+	print(entry)
+end)
+
+Packets.ConfirmKick.OnClientInvoke = function(reason: string)
+	return true
+end

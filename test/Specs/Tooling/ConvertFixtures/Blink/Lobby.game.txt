@@ -1,0 +1,37 @@
+-- Game code that uses the Blink-generated Lobby modules (Casing = Camel: on / fire / iter).
+
+-- ServerScriptService/LobbyServer.server.luau
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local net = require(ReplicatedStorage.Shared.Net["Lobby.server"])
+local Chat = require(script.Parent.Chat)
+local Votes = require(script.Parent.Votes)
+
+net.SendChat.on(function(player, channel, text: string)
+	Chat.Post(player, channel, text)
+end)
+
+net.Whisper.on(function(player: Player, target: Player, text: string)
+	Chat.Whisper(player, target, text)
+end)
+
+net.SaveSettings.on(function(player, settings)
+	Chat.SaveSettings(player, settings)
+end)
+
+RunService.Heartbeat:Connect(function()
+	for _, player, map in net.Vote.Cast.iter() do
+		Votes.Cast(player, map)
+	end
+end)
+
+-- StarterPlayerScripts/LobbyClient.client.luau
+local clientNet = require(ReplicatedStorage.Shared.Net["Lobby.client"])
+
+clientNet.TypingState.on(function(who: Player, typing: boolean)
+	print(who, typing)
+end)
+
+clientNet.Vote.Ended.on(function(winner, votes)
+	print(winner, votes)
+end)
