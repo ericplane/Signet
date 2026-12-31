@@ -38,18 +38,24 @@ local function absolute(path: string): string
 	return process.cwd .. "/" .. path
 end
 
-local function ensureLuneTypedefs()
-	local luaurc = serde.decode("json", fs.readFile("cli/.luaurc"))
+-- Reads where a .luaurc looks for Lune's typedefs. This PC may still have those of an
+-- older Lune, which would hide a version left behind.
+local function luneAlias(path: string): string
+	local luaurc = serde.decode("json", fs.readFile(path))
 	local alias: string = luaurc.aliases and luaurc.aliases.lune
 	if alias == nil then
-		fail("cli/.luaurc has no `lune` alias")
+		fail(`{path} has no \`lune\` alias`)
 	end
-	-- This PC may still have the typedefs of an older Lune, which would hide the
-	-- mistake.
 	local pinned = Tools.Version("lune")
 	if pinned ~= nil and string.find(alias, `/{pinned}/`, 1, true) == nil then
-		fail(`cli/.luaurc names {alias}, but rokit.toml pins Lune {pinned}`)
+		fail(`{path} names {alias}, but rokit.toml pins Lune {pinned}`)
 	end
+	return alias
+end
+
+local function ensureLuneTypedefs()
+	local alias = luneAlias("cli/.luaurc")
+	luneAlias("types/test/.luaurc")
 	local home = process.env.USERPROFILE or process.env.HOME or ""
 	local dir = string.gsub(alias, "^~", home)
 	if fs.isDir(dir) then
